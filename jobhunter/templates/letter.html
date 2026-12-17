@@ -3,35 +3,45 @@
 <head>
 <meta charset="utf-8">
 <title>{{ letter.subject }}</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-  @page { size: A4; margin: 20mm 22mm 18mm 22mm; }
-  body { font-family: "Inter", "Helvetica Neue", "Liberation Sans", Arial, sans-serif; color: #1d2433;
-         font-size: 10.6pt; line-height: 1.55; margin: 0; }
-  .sender { font-size: 9.4pt; line-height: 1.45; }
-  .sender b { font-size: 12pt; }
-  .recipient { margin: 16mm 0 0 95mm; line-height: 1.45; }
-  .date { margin: 10mm 0 8mm 95mm; }
-  .subject { font-weight: 700; margin-bottom: 7mm; }
-  p { margin: 0 0 4mm; }
-  .signature { margin-top: 10mm; }
-  .accent { color: #b3261e; }
+  @page { size: A4; margin: 15mm 18mm 16mm 18mm; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Inter", "Helvetica Neue", Arial, sans-serif; color: #16191D; font-size: 10.2pt; line-height: 1.6; }
+  header { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; padding-bottom: 10pt; border-bottom: 1.6pt solid #16191D; }
+  .name { font-size: 26pt; font-weight: 800; line-height: .95; letter-spacing: -.03em; }
+  .name i { display: inline-block; width: 8pt; height: 8pt; background: #D52B1E; margin-left: 2pt; }
+  .headline { color: #D52B1E; font-size: 10.5pt; font-weight: 600; margin-top: 6pt; }
+  .contact { text-align: right; font-size: 8.4pt; line-height: 1.55; color: #59626D; }
+  .recipient { margin: 14mm 0 0 98mm; line-height: 1.5; }
+  .recipient b { font-weight: 700; }
+  .date { margin: 9mm 0 8mm 98mm; color: #59626D; }
+  .subject { font-weight: 700; margin-bottom: 6mm; }
+  .subject span { color: #D52B1E; margin-right: 6pt; }
+  p { margin: 0 0 3.6mm; }
+  .signature { margin-top: 9mm; font-weight: 700; }
 </style>
 </head>
 <body>
-<div class="sender">
-  <b>{{ name }}</b><br>
-  {% if contact.address %}{{ contact.address }}<br>{{ contact.postal_code }} {{ contact.city }}<br>{% endif %}
-  {% if contact.phone %}{{ contact.phone }}<br>{% endif %}
-  {% if contact.email %}{{ contact.email }}<br>{% endif %}
-  <span class="accent">{{ p.identity.portfolio }}</span>
-</div>
+<header>
+  <div>
+    <div class="name">{{ p.identity.first_name }} {{ p.identity.last_name }}<i></i></div>
+    <div class="headline">{{ p.identity.headline[lang] }}</div>
+  </div>
+  <div class="contact">
+    {% if contact.phone %}{{ contact.phone }}<br>{% endif %}
+    {% if contact.email %}{{ contact.email }}<br>{% endif %}
+    {% if contact.address %}{{ contact.address }}, {{ contact.postal_code }} {{ contact.city }}<br>{% endif %}
+    {{ p.identity.portfolio }}
+  </div>
+</header>
 <div class="recipient">
-  {{ job.company }}<br>
+  <b>{{ job.company }}</b><br>
   {% if job.analysis.get("recruiter") %}{{ job.analysis.recruiter }}<br>{% endif %}
   {{ job.location }}
 </div>
 <div class="date">{{ when }}</div>
-<div class="subject">{{ letter.subject }}</div>
+<div class="subject"><span>■</span>{{ letter.subject }}</div>
 <p>{{ letter.greeting }}</p>
 {% for para in letter.paragraphs %}<p>{{ para }}</p>{% endfor %}
 <p>{{ letter.closing }}</p>

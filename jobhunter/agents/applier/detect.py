@@ -56,8 +56,63 @@ def ats_from_url(url: str) -> str:
     return "company_site"
 
 
+BOT_TEXT = re.compile(
+    r"verify (that )?you are (a )?human|v[ée]rifi\w* (que )?vous [êe]tes (un )?humain|are you a robot|"
+    r"[êe]tes-vous un robot|i'?m not a robot|je ne suis pas un robot|ich bin kein roboter|press (and|&) hold|"
+    r"appuyez (et|puis) maintenez|checking (if the site connection is secure|your browser)|v[ée]rification de votre "
+    r"navigateur|just a moment|un instant|pardon our interruption|unusual traffic|trafic inhabituel|"
+    r"access denied|acc[èe]s refus[ée]|zugriff verweigert|request blocked|requ[êe]te bloqu[ée]e|"
+    r"security check|contr[ôo]le de s[ée]curit[ée]|bot detection|automated (access|queries)|solve (the|this) (puzzle|challenge)",
+    re.I)
+BOT_FRAMES = re.compile(r"captcha-delivery\.com|geo\.captcha|perimeterx|px-cdn|px-captcha|hcaptcha|recaptcha/api2/"
+                        r"(anchor|bframe)|challenges\.cloudflare|turnstile|arkoselabs|funcaptcha|_incapsula_|"
+                        r"datadome|kasada", re.I)
+
+
+def bot_check(page) -> str | None:
+    """Page de contrôle anti-robot (Cloudflare, DataDome, PerimeterX, reCAPTCHA…) ? Renvoie un indice ou None.
+    Une vérification automatique (« Just a moment… ») a droit à quelques secondes pour passer seule."""
+    for _ in range(3):
+        hint = _bot_hint(page)
+        if not hint or not re.search(r"just a moment|un instant|checking", hint, re.I):
+            return hint
+        page.wait_for_timeout(6000)
+    return _bot_hint(page)
+
+
+def _bot_hint(page) -> str | None:
+    try:
+        title = page.title() or ""
+    except Exception:
+        title = ""
+    text = page_text(page, 3000)
+    for fr in page.frames:
+        if BOT_FRAMES.search(fr.url or "") and "size=invisible" not in (fr.url or ""):
+            try:
+                el = fr.frame_element()
+                box = el.bounding_box()
+                if box and box["width"] > 30 and box["height"] > 30:
+                    return f"contrôle anti-robot ({BOT_FRAMES.search(fr.url).group(0)})"
+            except Exception:
+                return "contrôle anti-robot"
+    try:
+        if page.evaluate("""() => !!document.querySelector('#challenge-form, #challenge-running, [id^="cf-chl"],
+              .cf-browser-verification, #px-captcha, .g-recaptcha:not([data-size=invisible]), .h-captcha, .cf-turnstile,
+              iframe[src*="captcha-delivery"]')"""):
+            return "contrôle anti-robot"
+    except Exception:
+        pass
+    # texte court + mots typiques : c'est une page de blocage, pas une annonce qui cite « captcha » en passant
+    match = BOT_TEXT.search(f"{title} {text[:1500]}")
+    if match and (len(text) < 1800 or BOT_TEXT.search(title)):
+        return f"page anti-robot (« {match.group(0)} »)"
+    return None
+
+
 def captcha_state(page) -> str:
     """'none' | 'invisible' (badge seul, on tente) | 'blocking' (défi visible : on s'arrête)."""
+    if bot_check(page):
+        return "blocking"
     try:
         return page.evaluate("""() => {
           const vis = el => { const r = el.getBoundingClientRect(); const s = getComputedStyle(el);

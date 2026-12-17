@@ -137,7 +137,78 @@ def smartrecruiters(slugs: list[str]) -> list[Job]:
     return jobs
 
 
+# --- V.I.E / V.I.A (Business France) -------------------------------------------
+# Même accès que la page publique mon-vie-via.businessfrance.fr : la clé ci-dessous est celle que le site
+# envoie pour tout visiteur, sans connexion. Les offres sont publiques ; postuler demande ton compte Business France.
+VIE_API = "https://civiweb-api-prd.azurewebsites.net/api/Offers/search"
+VIE_PUBLIC_KEY = os.getenv("VIE_API_KEY") or "I+KwpoLPiXIsjxNT/NQ2iOFz8+iuygxAODs9FeAEWYM="
+VIE_PAGE = "https://mon-vie-via.businessfrance.fr/offres/{id}"
+VIE_DATA_WORDS = re.compile(r"data|donn[ée]es|\bbi\b|business intelligence|analyst|analyste|analytics|power ?bi|ia\b|"
+                            r"\bai\b|intelligence artificielle|machine learning|digital|reporting|business analyst|"
+                            r"contr[ôo]le de gestion|performance|crm|it\b|informatique|automation", re.I)
+
+
+def _pick(rec: dict, *keys, default=""):
+    for k in keys:
+        v = rec.get(k)
+        if v not in (None, ""):
+            return v
+    return default
+
+
+def vie(allowed_places: list[str], max_pages: int = 8) -> list[Job]:
+    """Offres V.I.E et V.I.A en Suisse, filtrées sur les métiers data / BI / IA."""
+    headers = {**UA, "X-API-KEY": VIE_PUBLIC_KEY, "Accept": "application/json",
+               "Origin": "https://mon-vie-via.businessfrance.fr", "Referer": "https://mon-vie-via.businessfrance.fr/"}
+    jobs = []
+    for page in range(max_pages):
+        body = {"limit": 100, "skip": page * 100, "query": "", "activitySectorId": [], "missionsTypeIds": [],
+                "missionsDurations": [], "gerographicZones": [], "countriesIds": [], "specializationsIds": [],
+                "entreprisesIds": [], "studiesLevelIds": []}
+        try:
+            r = requests.post(VIE_API, json=body, headers=headers, timeout=40)
+        except requests.RequestException as exc:
+            print(f"  ⚠️ V.I.E : {type(exc).__name__}")
+            break
+        if not r.ok:
+            print(f"  ⚠️ V.I.E : HTTP {r.status_code}")
+            break
+        data = r.json()
+        records = data.get("result") or data.get("results") or data.get("items") or data.get("data") or (
+            data if isinstance(data, list) else [])
+        if not records:
+            break
+        for rec in records:
+            country = str(_pick(rec, "countryName", "country", "pays", "countryNameEn"))
+            if not re.search(r"suisse|switzerland|schweiz", country, re.I):
+                continue
+            city = str(_pick(rec, "cityName", "city", "ville", "localisation"))
+            if city and not in_area(city, allowed_places):
+                continue
+            title = clean(str(_pick(rec, "missionTitle", "title", "titre", "intitule")))
+            text = clean(" ".join(str(_pick(rec, k)) for k in
+                                  ("missionDescription", "description", "missionObjectives", "candidateProfile", "profil")))
+            if not VIE_DATA_WORDS.search(f"{title} {text[:600]}"):
+                continue
+            kind = str(_pick(rec, "missionType", "contractType", default="VIE"))
+            months = _pick(rec, "missionDuration", "duration", default="")
+            oid = _pick(rec, "id", "offerId", "idOffre")
+            jobs.append(Job(
+                title=title if re.search(r"\bvi[ea]\b|v\.i\.[ea]", title, re.I) else f"V.I.E · {title}",
+                company=clean(str(_pick(rec, "organizationName", "companyName", "entreprise", "company"))),
+                location=f"{city}, Suisse" if city else "Suisse",
+                description=(f"Volontariat international ({kind}, {months} mois). " if months else
+                             f"Volontariat international ({kind}). ") + text,
+                url=VIE_PAGE.format(id=oid), source="vie",
+                posted_at=str(_pick(rec, "creationDate", "startBroadcastDate", "publicationDate")),
+                salary=str(_pick(rec, "indemnite", "allowance", "salary")),
+            ))
+        if len(records) < 100:
+            break
+    return jobs
+
+
 SOURCES: dict[str, Callable[..., list[Job]]] = {
-    "adzuna": adzuna, "jooble": jooble,
+    "adzuna": adzuna, "jooble": jooble, "vie": vie,
     "greenhouse": greenhouse, "lever": lever, "smartrecruiters": smartrecruiters,
 }

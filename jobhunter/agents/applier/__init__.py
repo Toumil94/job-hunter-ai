@@ -19,7 +19,7 @@ import time
 from datetime import UTC, datetime
 from pathlib import Path
 
-from ... import mail
+from ... import llm, mail
 from ...config import settings
 from ...models import Job, Status, now_iso
 from ...store import Store
@@ -132,6 +132,9 @@ def resolve(page, job: Job):
     page.wait_for_timeout(2500)
     for _ in range(4):
         dismiss_cookies(page)
+        hint = detect.bot_check(page)
+        if hint:
+            raise Blocked(hint)
         ats = detect.ats_from_url(page.url)
         if ats in detect.NEVER_AUTOMATE:
             raise Blocked(f"candidature via {ats} : à faire toi-même pour protéger ton compte")
@@ -172,8 +175,39 @@ def _handle_verification(page, job: Job, started: datetime) -> None:
     page.wait_for_timeout(4000)
 
 
+CHECK = """Tu contrôles le travail d'un robot de candidature avant {moment}.
+Offre : {title} · {company}
+Champs remplis par le robot : {filled}
+Texte visible de la page (début) :
+{text}
+
+Renvoie ce JSON : {{"state": "form_ready" | "bot_check" | "login" | "job_listing" | "error" | "confirmation" | "other",
+"reason": "une phrase en français"}}
+- form_ready : un formulaire de candidature pour CE poste, rempli avec les infos du candidat, prêt à être envoyé.
+- bot_check : la page demande de prouver qu'on est humain, ou bloque l'accès.
+- confirmation : la candidature a bien été reçue."""
+
+
+def verify(page, job: Job, moment: str, filled: list[str]) -> dict:
+    """Double contrôle avant de dire « prêt » ou « envoyé » : règles, puis lecture de la page par l'IA."""
+    hint = detect.bot_check(page)
+    if hint:
+        return {"state": "bot_check", "reason": hint}
+    if not llm.available():
+        return {"state": "form_ready" if moment != "confirmation" else "confirmation", "reason": ""}
+    try:
+        return llm.complete_json(CHECK.format(
+            moment={"ready": "de déclarer le dossier prêt", "submit": "le clic final d'envoi",
+                    "confirmation": "de compter la candidature comme envoyée"}[moment],
+            title=job.title, company=job.company, filled=", ".join(filled[:20]) or "aucun",
+            text=detect.page_text(page, 2500)), max_tokens=300)
+    except Exception:
+        return {"state": "form_ready" if moment != "confirmation" else "other", "reason": "contrôle IA indisponible"}
+
+
 def fill_and_submit(page, job: Job, files: dict, store: Store) -> str:
     """Remplit le formulaire étape par étape. Renvoie 'submitted' ou 'dry_run'."""
+    total, uploaded, email_done, filled_labels = 0, 0, False, []
     for step in range(MAX_STEPS):
         dismiss_cookies(page)
         if detect.captcha_state(page) == "blocking":
@@ -187,6 +221,11 @@ def fill_and_submit(page, job: Job, files: dict, store: Store) -> str:
         result = form.fill(frame, fields, answers, files)
         if result.blocking:
             raise Blocked("questions sans réponse sûre : " + " ; ".join(result.blocking[:4]))
+        total += result.filled
+        uploaded += result.files
+        email_done = email_done or result.email
+        by_id = {f["id"]: f["label"] for f in fields}
+        filled_labels += [by_id.get(fid, "") for fid, v in answers.items() if v not in (form.UNKNOWN, form.SKIP)]
         btns = [b for b in form.buttons(frame) if not b.get("cookie") and not THIRD_PARTY.search(b["text"])
                 and not re.search(r"sign in|connexion|log ?in|se connecter|anmelden", b["text"], re.I)]
         btns.sort(key=lambda b: not b.get("inForm"))   # d'abord les boutons du formulaire
@@ -198,6 +237,12 @@ def fill_and_submit(page, job: Job, files: dict, store: Store) -> str:
             continue
         if not sub:
             raise Blocked("bouton d'envoi introuvable")
+        # garde-fou : un vrai formulaire de candidature, vraiment rempli
+        if total < 3 or not (uploaded or email_done):
+            raise Blocked("pas de formulaire de candidature rempli sur la page")
+        check = verify(page, job, "submit" if live(job) else "ready", filled_labels)
+        if check.get("state") != "form_ready":
+            raise Blocked(_explain(check))
         if not live(job):
             return "dry_run"
         started = datetime.now(UTC)
@@ -215,10 +260,20 @@ def fill_and_submit(page, job: Job, files: dict, store: Store) -> str:
             continue
         if form.invalid_fields(form.best_frame(page)):
             continue  # on retente l'étape avec les champs signalés
-        # pas de message clair : si le formulaire a disparu, on considère l'envoi fait
+        # pas de message clair : on ne compte l'envoi que si l'IA lit une vraie confirmation
         if len(form.extract(form.best_frame(page))) < 2:
-            return "submitted"
+            check = verify(page, job, "confirmation", filled_labels)
+            if check.get("state") == "confirmation":
+                return "submitted"
+            raise Blocked("envoi non confirmé : " + _explain(check))
     raise Blocked("formulaire trop long ou envoi non confirmé")
+
+
+def _explain(check: dict) -> str:
+    labels = {"bot_check": "contrôle anti-robot (CAPTCHA)", "login": "le site demande un compte",
+              "job_listing": "la page montre l'annonce, pas le formulaire", "error": "le site affiche une erreur"}
+    reason = check.get("reason", "")
+    return labels.get(check.get("state"), "page inattendue") + (f" : {reason}" if reason else "")
 
 
 def _try_account(page) -> bool:
@@ -296,6 +351,9 @@ def apply(job: Job, store: Store) -> str:
     try:
         if not job.cv_path:
             writer.write(job, store)
+        if job.source == "vie":
+            raise Blocked("candidature V.I.E à envoyer depuis ton espace Business France (mon-vie-via), "
+                          "avec le CV et la lettre préparés")
         if job.contact_email and not job.url:
             apply_by_email(job, store)
         else:

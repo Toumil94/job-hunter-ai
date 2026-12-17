@@ -39,5 +39,16 @@ def test_pdf_documents(db):
     j = job()
     writer.write(j, db)
     text = "".join(p.extract_text() for p in PdfReader(db.files / j.cv_path).pages)
-    assert "Lyes" in text and "PySpark" in text and "Key skills" in text   # texte réel, lisible par un ATS
+    assert "Lyes" in text and "PySpark" in text and "Skills" in text   # texte réel, lisible par un ATS
+    assert len(PdfReader(db.files / j.cv_path).pages) == 2
     assert "Cover_letter" in j.letter_path and j.letter_text
+
+
+def test_cv_language_follows_the_offer():
+    j = job()
+    j.language, j.analysis = "fr", {"offer_language": "en"}
+    assert writer.cv_lang(j) == "en"          # l'IA a lu l'annonce : elle est en anglais
+    j.analysis = {"offer_language": "de"}
+    assert writer.cv_lang(j) == "en"
+    j.analysis = {"offer_language": "fr"}
+    assert writer.cv_lang(j) == "fr"

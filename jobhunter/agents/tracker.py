@@ -38,6 +38,23 @@ def _recent(jobs: list[Job], hours: int = 24) -> list[Job]:
     return [j for j in jobs if j.found_at and datetime.fromisoformat(j.found_at) >= limit]
 
 
+def refresh_documents(store: Store) -> None:
+    """Nouveau modèle de CV, ou nouvelles règles : les dossiers pas encore envoyés sont refaits."""
+    from .writer import TEMPLATE_VERSION, write
+
+    for job in store.list([Status.READY.value]):
+        if job.analysis.get("cv_template") != TEMPLATE_VERSION:
+            job.cv_path = job.letter_path = ""
+            job.analysis = {k: v for k, v in job.analysis.items() if k not in ("screenshot", "cv_template")}
+            store.set_status(job, Status.TO_APPLY, reason="dossier refait (nouveau modèle de CV, nouveaux contrôles)")
+    for job in store.list([Status.NEEDS_YOU.value])[:6]:
+        if job.cv_path and job.analysis.get("cv_template") != TEMPLATE_VERSION:
+            try:
+                write(job, store)
+            except Exception as exc:
+                print(f"  ⚠️ dossier non refait : {type(exc).__name__}")
+
+
 def housekeeping(store: Store) -> None:
     """Ne garde comme contact que de vraies adresses d'entreprise (jamais une alerte d'offres ou soi-même)."""
     from .analyst import internship_without_future

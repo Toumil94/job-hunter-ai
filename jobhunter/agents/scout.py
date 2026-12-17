@@ -20,6 +20,14 @@ def run(store: Store) -> list[Job]:
             jobs = []
         counts[name] = len(jobs)
         found += jobs
+    if cfg.get("include_vie", True):
+        try:
+            jobs = SOURCES["vie"](cfg["allowed_places"])
+        except Exception as exc:
+            print(f"  ⚠️ vie : {exc}")
+            jobs = []
+        counts["vie"] = len(jobs)
+        found += jobs
     for name, slugs in (cfg.get("company_boards") or {}).items():
         if slugs:
             try:

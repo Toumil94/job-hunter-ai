@@ -9,6 +9,10 @@ from .conftest import needs_browser
 
 
 def answers(prompt, **kw):
+    if "Tu contrôles" in prompt:   # contrôle final de la page par l'IA
+        if "Just a moment" in prompt or "human" in prompt:
+            return {"state": "bot_check", "reason": "page anti-robot"}
+        return {"state": "confirmation" if "compter la candidature" in prompt else "form_ready"}
     out = {}
     for line in prompt.splitlines():
         if line.startswith("- id="):
@@ -99,3 +103,18 @@ def test_green_light_sends_even_in_dry_run(db, ready_job):
     followup.run_command(db, f"JH postuler {job.id}")
     job = db.get(job.id)
     assert applier.apply(job, db) == Status.APPLIED.value
+
+
+@needs_browser
+def test_bot_check_page_is_never_called_ready(db, ready_job, site):
+    job, _ = ready_job
+    job.url = f"{site}/botcheck.html"
+    assert applier.apply(job, db) == "needs_you"
+    assert "robot" in db.get(job.id).notes
+
+
+@needs_browser
+def test_page_without_real_form_is_not_ready(db, ready_job, site):
+    job, _ = ready_job
+    job.url = f"{site}/noform.html"
+    assert applier.apply(job, db) == "needs_you"

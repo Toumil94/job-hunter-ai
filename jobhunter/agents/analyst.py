@@ -34,7 +34,7 @@ def _has_word(text: str, word: str) -> bool:
     return re.search(rf"(?<![\w]){re.escape(word)}(?![\w])", text) is not None
 
 
-INTERNSHIP = re.compile(r"\b(stage|stagiaire|intern|internship|praktikum|praktikant\w*|trainee|alternance|apprentissage)\b",
+INTERNSHIP = re.compile(r"\b(stage|stagiaire|intern|internship|praktikum|praktikant\w*|alternance|apprentissage)\b",
                         re.I)
 CONVERSION = re.compile(
     r"pr[ée]-?embauche|possibilit[ée] d.embauche|perspectives? d.embauche|embauche (à|a) l.issue|en vue d.une? "
@@ -114,12 +114,15 @@ Renvoie ce JSON :
   "red_flags": [ex. "5 ans requis", "allemand courant exigé", "stage non rémunéré"],
   "why": "2 phrases factuelles",
   "angle": "l'expérience du candidat à mettre en avant pour cette offre, en 1 phrase",
+  "offer_language": "fr" | "en" | "de" (langue dans laquelle l'annonce est rédigée),
   "internship": true | false,
   "conversion_chance": "high" | "possible" | "none" | "n/a"
 }}
 conversion_chance : pour un stage, l'annonce laisse-t-elle entrevoir une embauche ensuite (pré-embauche,
 graduate program, « possibilité de CDI »…) ? "n/a" si ce n'est pas un stage.
-Barème : 85+ quasi parfait, 75-84 bon (postuler), 60-74 partiel, <60 hors cible."""
+Barème : 85+ quasi parfait, 75-84 bon (postuler), 60-74 partiel, <60 hors cible.
+Un V.I.E / V.I.A (volontariat international de Business France) n'est pas un stage : c'est un vrai contrat de
+6 à 24 mois, pensé pour les jeunes diplômés français. Le candidat y est éligible : note-le comme un poste junior."""
 
 
 def analyze(job: Job) -> Job:
@@ -137,6 +140,8 @@ def analyze(job: Job) -> Job:
         system=SYSTEM, max_tokens=900,
     )
     job.score = max(0, min(100, int(result.get("score", 0))))
+    if result.get("offer_language") in ("fr", "en", "de"):
+        job.language = result["offer_language"]
     result["matched_skills"] = skills.keep_known(result.get("matched_skills", []))
     job.analysis = result
 

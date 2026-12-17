@@ -21,6 +21,8 @@ from ..models import Job, company_key
 from ..store import Store
 from . import analyst, skills
 
+TEMPLATE_VERSION = 2  # à incrémenter quand la mise en page du CV change : les dossiers en attente sont refaits
+
 MONTHS_FR = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre",
              "octobre", "novembre", "décembre"]
 
@@ -29,7 +31,11 @@ jinja = Environment(loader=FileSystemLoader(ROOT / "jobhunter" / "templates"),
 
 
 def cv_lang(job: Job) -> str:
-    return "fr" if job.language == "fr" else "en"
+    """CV et lettre dans la langue de l'annonce : français si elle est en français, anglais sinon
+    (anglais aussi pour une annonce en allemand)."""
+    lang = job.analysis.get("offer_language") or job.language or analyst.detect_language(
+        f"{job.title} {job.description}")
+    return "fr" if lang == "fr" else "en"
 
 
 def slug(text: str) -> str:
@@ -220,10 +226,34 @@ def tailor(job: Job, lang: str) -> dict:
 
 # ----------------------------------------------------------------------------- rendu PDF
 def _skill_name(skill: str, lang: str) -> str:
-    return (profile().get("skill_names_en") or {}).get(skill, skill) if lang == "en" else skill
+    names = profile().get(f"skill_names_{lang}") or {}
+    return names.get(skill, skill)
 
 
-def render_cv_html(plan: dict, lang: str, job: Job | None = None) -> str:
+ICONS = {  # pictogrammes des cartes de compétences, au trait rouge
+    "chart": '<svg viewBox="0 0 24 24" fill="none" stroke="#D52B1E" stroke-width="2.2"><path d="M5 20V13M10 20V8M15 20V11M20 20V4"/></svg>',
+    "funnel": '<svg viewBox="0 0 24 24" fill="none" stroke="#D52B1E" stroke-width="2.2" stroke-linejoin="round"><path d="M3 4h18l-7 9v6l-4 2v-8z"/></svg>',
+    "cloud": '<svg viewBox="0 0 24 24" fill="none" stroke="#D52B1E" stroke-width="2.2" stroke-linejoin="round"><path d="M7 18h10a4 4 0 0 0 .5-8 6 6 0 0 0-11.4 1.5A3.3 3.3 0 0 0 7 18z"/></svg>',
+    "nodes": '<svg viewBox="0 0 24 24" fill="none" stroke="#D52B1E" stroke-width="2.2"><circle cx="12" cy="12" r="2.5"/><circle cx="5" cy="5" r="2"/><circle cx="19" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="19" r="2"/><path d="M6.5 6.5l3.7 3.7M17.5 6.5l-3.7 3.7M6.5 17.5l3.7-3.7M17.5 17.5l-3.7-3.7"/></svg>',
+    "spark": '<svg viewBox="0 0 24 24" fill="none" stroke="#D52B1E" stroke-width="2.2" stroke-linejoin="round"><path d="M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2z"/></svg>',
+    "branch": '<svg viewBox="0 0 24 24" fill="none" stroke="#D52B1E" stroke-width="2.2"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="8" r="2"/><path d="M6 7v10M18 10c0 4-6 3-11.5 7.5"/></svg>',
+}
+
+
+def _qr_svg(url: str) -> str:
+    try:
+        import segno
+
+        qr = segno.make(url, error="m")
+        size = qr.symbol_size(scale=1, border=0)[0]
+        svg = qr.svg_inline(scale=1, border=0, dark="#16191D")
+        return re.sub(r'width="\d+" height="\d+"', f'viewBox="0 0 {size} {size}" shape-rendering="crispEdges"', svg, count=1)
+    except Exception:
+        return ""
+
+
+def render_cv_html(plan: dict, lang: str, job: Job | None = None, density: str = "") -> str:
+    """CV au format suisse, même mise en page que le CV général de Lyes (2 pages)."""
     p = profile()
     exps = []
     for exp in p["experience"]:
@@ -233,11 +263,23 @@ def render_cv_html(plan: dict, lang: str, job: Job | None = None) -> str:
                      "role": exp["role"][lang], "bullets": [bullets[i] for i in order if i in bullets]})
     offer_skills = set(plan["top_skills"])
     projects = sorted(p["projects"], key=lambda pr: -len(offer_skills & set(skills.keep_known(pr["tags"]))))
-    groups = [{"name": g["group"][lang], "items": [_skill_name(s, lang) for s in g["items"]]} for g in p["skills"]]
+    groups = [{"name": g["group"][lang], "desc": (g.get("desc") or {}).get(lang, ""), "icon": g.get("icon", "chart"),
+               "items": [{"name": _skill_name(s, lang), "hit": s in offer_skills} for s in g["items"]]}
+              for g in p["skills"]]
+    groups.sort(key=lambda g: -sum(i["hit"] for i in g["items"]))  # le plus utile pour l'offre en premier
+    languages = []
+    for item in p["languages"][lang]:
+        head, _, rest = item.partition(",")
+        languages.append((head, f",{rest}" if rest else ""))
+    education = [{"title": e.get("title", {}).get(lang, e[lang]), "meta": e.get("meta", {}).get(lang, ""),
+                  "bullets": [b[lang] for b in e.get("bullets", [])]} for e in p["education"]]
+    certs = p["certifications"]
+    half = (len(certs) + 1) // 2
     return jinja.get_template("cv.html").render(
-        lang=lang, p=p, contact=Contact(), summary=plan["summary"], experiences=exps,
-        projects=[{"name": pr["name"][lang], "link": pr["link"], "text": pr[lang]} for pr in projects[:4]],
-        top_skills=[_skill_name(s, lang) for s in plan["top_skills"]], groups=groups,
+        lang=lang, p=p, contact=Contact(), summary=plan["summary"], experiences=exps, density=density,
+        projects=[{"name": pr["name"][lang], "link": pr["link"], "text": pr[lang]} for pr in projects],
+        groups=groups, languages=languages, education=education, icons=ICONS,
+        certs_left=certs[:half], certs_right=certs[half:], qr=_qr_svg("https://" + p["identity"]["portfolio"]),
         target=job.title if job else "",
     )
 
@@ -255,7 +297,15 @@ def typography(html: str) -> str:
     return re.sub(r" (?=[%:;?!»])", "\u00a0", html).replace("« ", "«\u00a0")
 
 
-def html_to_pdf(html: str) -> bytes:
+def page_count(pdf: bytes) -> int:
+    from io import BytesIO
+
+    from pypdf import PdfReader
+
+    return len(PdfReader(BytesIO(pdf)).pages)
+
+
+def html_to_pdf(html: str, footer: str = "") -> bytes:
     from playwright.sync_api import sync_playwright
 
     html = typography(html)
@@ -263,7 +313,14 @@ def html_to_pdf(html: str) -> bytes:
         browser = pw.chromium.launch(**_launch_args())
         page = browser.new_page()
         page.set_content(html, wait_until="networkidle")
-        pdf = page.pdf(format="A4", print_background=True, prefer_css_page_size=True)
+        options = {"format": "A4", "print_background": True, "prefer_css_page_size": True}
+        if footer:
+            options.update(display_header_footer=True, header_template="<span></span>", footer_template=(
+                '<div style="width:100%;margin:0 16mm;padding-top:5px;border-top:0.8px solid #D6D9D3;'
+                'font-family:Inter,Arial,sans-serif;font-size:8px;color:#8D97A6;display:flex;'
+                f'justify-content:space-between"><span>{footer}</span>'
+                '<span><span class="pageNumber"></span> / <span class="totalPages"></span></span></div>'))
+        pdf = page.pdf(**options)
         browser.close()
     return pdf
 
@@ -283,7 +340,11 @@ def write(job: Job, store: Store) -> Job:
     lang = cv_lang(job)
     plan = tailor(job, lang)
     base = f"{job.id}/CV_Lyes_Toumi_{slug(job.company)}"
-    cv_pdf = html_to_pdf(render_cv_html(plan, lang, job))
+    footer = f"{full_name()} · {profile()['identity']['headline'][lang]}"
+    for density in ("", "tight", "tight tighter"):   # toujours 2 pages, comme le CV de référence
+        cv_pdf = html_to_pdf(render_cv_html(plan, lang, job, density), footer=footer)
+        if page_count(cv_pdf) <= 2:
+            break
     letter_pdf = html_to_pdf(render_letter_html(plan, job, lang))
     job.cv_path = store.put_file(f"{base}.pdf", cv_pdf, "application/pdf")
     letter_name = "Lettre" if lang == "fr" else "Cover_letter"
@@ -293,6 +354,7 @@ def write(job: Job, store: Store) -> Job:
     job.letter_text = "\n\n".join([letter["greeting"], *letter["paragraphs"], letter["closing"], full_name()])
     job.analysis = {**job.analysis, "email_body": plan["email_body"], "why_us": plan.get("why_us", ""),
                     "letter_subject": letter["subject"], "cv_lang": lang, "ai_written": plan.get("generated", False),
+                    "cv_template": TEMPLATE_VERSION,
                     "keywords_covered": skills.keep_known(plan["top_skills"])}
     store.save(job, "documents", cv=job.cv_path, letter=job.letter_path, ai=plan.get("generated", False))
     return job

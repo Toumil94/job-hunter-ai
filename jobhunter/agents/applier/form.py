@@ -81,6 +81,8 @@ UNKNOWN, SKIP, CV, LETTER = "__UNKNOWN__", "__SKIP__", "__CV__", "__LETTER__"
 @dataclass
 class FillResult:
     filled: int = 0
+    files: int = 0            # CV / lettre réellement joints
+    email: bool = False       # adresse e-mail saisie
     blocking: list[str] = field(default_factory=list)   # questions obligatoires sans réponse honnête
     answers: dict = field(default_factory=dict)
 
@@ -247,6 +249,7 @@ def fill(frame, fields: list[dict], answers: dict, files: dict[str, str]) -> Fil
                 path = files.get("letter" if value == LETTER else "cv")
                 if path:
                     el.set_input_files(path)
+                    res.files += 1
             elif kind == "checkbox":
                 want = str(value).lower() in ("yes", "true", "oui", "1", "ja")
                 if want != bool(f.get("value")):
@@ -279,6 +282,8 @@ def fill(frame, fields: list[dict], answers: dict, files: dict[str, str]) -> Fil
                 el.press("Enter")
             else:
                 el.fill(str(value), timeout=3000)
+                if kind == "email" or "@" in str(value):
+                    res.email = True
             res.filled += 1
         except Exception as exc:
             if f["required"]:

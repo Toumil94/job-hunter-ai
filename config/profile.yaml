@@ -74,26 +74,6 @@ experience:
         tags: [RAG, LangChain, LLM, Python, IA générative, Agents IA]
         fr: "Chatbot interne (RAG avec LangChain) pour chercher dans la documentation de l'équipe support : environ 30 % de temps gagné sur les recherches. J'ai comparé plusieurs LLM avant de choisir le modèle."
         en: "Internal chatbot (RAG with LangChain) to search the support team's documentation: about 30% less time spent searching. I compared several LLMs before picking the model."
-  - id: helvetic
-    company: "Helvetic Exchange (via BNC)"
-    period: { fr: "depuis 2026", en: "since 2026" }
-    place: { fr: "Aéroport de Genève", en: "Geneva Airport" }
-    role: { fr: "Agent de change et détaxe", en: "Currency exchange and tax-free agent" }
-    bullets:
-      - id: exchange
-        tags: [Relation client, Rigueur]
-        fr: "Change de devises et remboursement de la TVA aux voyageurs, en français et en anglais. Tenue de la caisse et contrôle en fin de service."
-        en: "Currency exchange and VAT refunds for travellers, in French and English. Running the till and checking it at the end of each shift."
-  - id: airloop
-    company: "Airloop La Plage"
-    period: { fr: "juin – oct. 2026", en: "June – Oct. 2026" }
-    place: { fr: "Genève", en: "Geneva" }
-    role: { fr: "Chef de rang", en: "Head waiter" }
-    bullets:
-      - id: service
-        tags: [Relation client]
-        fr: "Service en salle, caisse et accueil des clients pendant la saison d'été."
-        en: "Table service, till and welcoming guests during the summer season."
   - id: planzer
     company: "Planzer"
     period: { fr: "2026 – oct. 2026", en: "2026 – Oct. 2026" }
@@ -105,8 +85,28 @@ experience:
         fr: "Travail en entrepôt sur la gestion des flux de marchandises."
         en: "Warehouse work on goods flow management."
 
+  - id: airloop
+    company: "Airloop La Plage"
+    period: { fr: "juin – oct. 2026", en: "June – Oct. 2026" }
+    place: { fr: "Genève", en: "Geneva" }
+    role: { fr: "Chef de rang", en: "Head waiter" }
+    bullets:
+      - id: service
+        tags: [Relation client]
+        fr: "Service en salle, caisse et accueil des clients pendant la saison d'été."
+        en: "Table service, till and welcoming guests during the summer season."
+  - id: helvetic
+    company: "Helvetic Exchange (via BNC)"
+    period: { fr: "depuis 2026", en: "since 2026" }
+    place: { fr: "Aéroport de Genève", en: "Geneva Airport" }
+    role: { fr: "Agent de change et détaxe", en: "Currency exchange and tax-free agent" }
+    bullets:
+      - id: exchange
+        tags: [Relation client, Rigueur]
+        fr: "Change de devises et remboursement de la TVA aux voyageurs, en français et en anglais. Tenue de la caisse et contrôle en fin de service."
+        en: "Currency exchange and VAT refunds for travellers, in French and English. Running the till and checking it at the end of each shift."
 projects:
-  - name: { fr: "Job Hunter (agents IA)", en: "Job Hunter (AI agents)" }
+  - name: { fr: "Job Hunter", en: "Job Hunter" }
     link: "github.com/Toumil94/job-hunter-ai"
     tags: [Python, Agents IA, LLM, GitHub Actions (CI/CD), API REST, Playwright]
     fr: "Équipe d'agents Python qui trouve, évalue et suit les offres data en Suisse, avec un tableau de bord de suivi."
@@ -135,17 +135,36 @@ projects:
 # Liste blanche : le CV adapté ne peut afficher que ces compétences.
 skills:
   - group: { fr: "Tableaux de bord et BI", en: "Dashboards and BI" }
-    items: [Power BI, DAX, Tableau, SAP BusinessObjects, Qlik, Excel, KPI, Data visualisation]
+    desc: { fr: "Transformer les données en indicateurs clairs pour les équipes métier.", en: "Turning data into clear KPIs for business teams." }
+    icon: chart
+    items: [Power BI, DAX, Tableau, SAP BusinessObjects, Qlik, KPI, Data visualisation]
   - group: { fr: "Préparation des données", en: "Data preparation" }
+    desc: { fr: "Extraire, nettoyer et transformer les données avant l'analyse.", en: "Extracting, cleaning and transforming data before analysis." }
+    icon: funnel
     items: [SQL, Python, PySpark, dbt, Talend, ETL / ELT]
   - group: { fr: "Plateformes cloud et data", en: "Cloud and data platforms" }
+    desc: { fr: "Stocker et traiter de gros volumes de données.", en: "Storing and processing large volumes of data." }
+    icon: cloud
     items: [Azure, Azure Data Factory, Databricks, Delta Lake, Snowflake]
   - group: { fr: "Modélisation et analyse", en: "Data modelling and analysis" }
+    desc: { fr: "Organiser les données pour qu'elles soient simples à exploiter.", en: "Organising data so it is easy to use." }
+    icon: nodes
     items: [Modèle en étoile, Data warehouse, Data quality, Dataiku]
   - group: { fr: "IA générative", en: "Generative AI" }
+    desc: { fr: "Créer des assistants qui répondent à partir de documents.", en: "Building assistants that answer from documents." }
+    icon: spark
     items: [RAG, LangChain, LLM, Agents IA, API OpenAI et Anthropic]
   - group: { fr: "Travail en équipe projet", en: "Teamwork on projects" }
+    desc: { fr: "Versionner, automatiser et suivre le travail à plusieurs.", en: "Versioning, automating and tracking shared work." }
+    icon: branch
     items: [Git, GitHub Actions (CI/CD), API REST, Postman, Jira, Confluence, Agile / Scrum]
+
+# Outils simples autorisés dans les textes, sans être affichés dans les cartes de compétences
+extra_allowed: [Excel]
+
+# Nom affiché des compétences, par langue, quand il diffère
+skill_names_fr:
+  Data quality: Qualité des données
 
 # Nom anglais des compétences quand il diffère
 skill_names_en:
@@ -153,7 +172,6 @@ skill_names_en:
   Agents IA: AI agents
   API OpenAI et Anthropic: OpenAI and Anthropic APIs
   KPI: KPIs
-  Data visualisation: Data visualisation
   LLM: LLMs
   API REST: REST APIs
 
@@ -177,14 +195,23 @@ skill_aliases:
   Data visualisation: [data visualization, dataviz]
 
 languages:
-  fr: ["Français, langue maternelle", "Anglais, courant (TOEIC 840)", "Espagnol, notions"]
-  en: ["French, native", "English, fluent (TOEIC 840)", "Spanish, basic"]
+  fr: ["Français, langue maternelle", "Anglais, courant, TOEIC 840", "Espagnol, notions"]
+  en: ["French, native", "English, fluent, TOEIC 840", "Spanish, basic"]
 
 education:
   - fr: "Diplôme d'ingénieur en informatique, spécialité data et IA · CESI École d'Ingénieurs, Lyon · 2021 – 2025 · titre reconnu par la CTI (Bac+5)"
     en: "Engineering degree in computer science, data and AI · CESI School of Engineering, Lyon · 2021 – 2025 · CTI-accredited (Master's level)"
+    title: { fr: "Diplôme d'ingénieur en informatique, spécialité data et IA", en: "Engineering degree in computer science, data and AI" }
+    meta: { fr: "2021 – 2025 · CESI École d'Ingénieurs, Lyon · titre reconnu par la CTI (Bac+5)", en: "2021 – 2025 · CESI School of Engineering, Lyon · CTI-accredited (Master's level)" }
+    bullets:
+      - fr: "Modèle de prédiction de récidive du cancer : préparation et anonymisation des données, comparaison de modèles."
+        en: "Cancer recurrence prediction: data preparation and anonymisation, model comparison."
+      - fr: "Big data hospitalier : chaîne ETL, entrepôt de données et rapports BI."
+        en: "Hospital big data: ETL pipeline, data warehouse and BI reports."
   - fr: "Licence de mathématiques, 1re année · Université Côte d'Azur, Nice · 2019 – 2020"
     en: "Bachelor in mathematics, first year · Université Côte d'Azur, Nice · 2019 – 2020"
+    title: { fr: "Licence de mathématiques, 1re année", en: "Bachelor in mathematics, first year" }
+    meta: { fr: "2019 – 2020 · Université Côte d'Azur, Nice", en: "2019 – 2020 · Université Côte d'Azur, Nice" }
 
 certifications:
   - "Azure Data Fundamentals (DP-900)"

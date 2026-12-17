@@ -28,6 +28,9 @@ search:
                    carouge, lancy, meyrin, vernier, plan-les-ouates, eysins, prangins, vevey,
                    montreux, yverdon, pully, coppet, romandie, remote, télétravail, switzerland, suisse]
 
+  # V.I.E / V.I.A de Business France en Suisse (contrat de 6 à 24 mois réservé aux jeunes Français)
+  include_vie: true
+
   # Pages carrières officielles (API publiques, sans scraping).
   # Ajoute le « slug » de l'entreprise lu dans l'adresse de sa page carrières :
   #   boards.greenhouse.io/<slug>   jobs.lever.co/<slug>   jobs.smartrecruiters.com/<slug>

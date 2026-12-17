@@ -3,106 +3,172 @@
 <head>
 <meta charset="utf-8">
 <title>CV {{ p.identity.first_name }} {{ p.identity.last_name }}</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-  @page { size: A4; margin: 13mm 14mm 12mm 14mm; }
-  * { box-sizing: border-box; }
-  body { font-family: "Inter", "Helvetica Neue", "Liberation Sans", Arial, sans-serif; color: #1d2433;
-         font-size: 9.6pt; line-height: 1.42; margin: 0; }
-  .accent { color: #b3261e; }
-  header { display: flex; justify-content: space-between; align-items: flex-start; gap: 18px;
-           border-bottom: 2px solid #1d2433; padding-bottom: 10px; }
-  h1 { font-size: 23pt; letter-spacing: -0.5px; margin: 0; line-height: 1.05; }
-  h1 span { font-weight: 300; }
-  .headline { font-size: 11pt; margin: 4px 0 8px; font-weight: 500; }
-  .status { font-size: 8.6pt; color: #4a5368; margin: 0 0 6px; }
-  .status span + span::before { content: " · "; color: #b3261e; }
-  .contact { font-size: 8.6pt; color: #1d2433; display: flex; flex-wrap: wrap; gap: 2px 14px; }
-  .photo { width: 30mm; height: 37mm; object-fit: cover; border-radius: 3px; flex: none; }
-  h2 { font-size: 10pt; text-transform: uppercase; letter-spacing: 1.2px; margin: 13px 0 5px;
-       padding-bottom: 2px; border-bottom: 1px solid #d5d9e2; }
-  h2 .accent { margin-right: 6px; }
-  .summary { margin: 0; }
-  .keyskills { margin: 6px 0 0; font-size: 8.8pt; }
-  .keyskills b { font-weight: 600; }
-  .job { margin-bottom: 8px; break-inside: avoid; }
-  .job-head { display: flex; justify-content: space-between; gap: 10px; }
-  .job-title { font-weight: 700; }
-  .job-meta { color: #4a5368; font-size: 8.6pt; white-space: nowrap; text-align: right; }
-  .role { font-style: italic; color: #4a5368; }
-  ul { margin: 3px 0 0 0; padding-left: 15px; }
-  li { margin: 1.5px 0; }
-  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3px 18px; }
-  .grid div b { font-weight: 600; }
-  .project { margin-bottom: 4px; break-inside: avoid; }
-  .project b { font-weight: 600; }
-  .muted { color: #4a5368; }
-  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 22px; }
-  .refs div { margin-bottom: 2px; }
+  @page { size: A4; margin: 15mm 16mm 16mm 16mm; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Inter", "Helvetica Neue", Arial, sans-serif; color: #16191D; font-size: 8.6pt; line-height: 1.4; }
+  .red { color: #D52B1E; }
+  header { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; }
+  .name { font-size: 42pt; font-weight: 800; line-height: .9; letter-spacing: -.035em; }
+  .name i { display: inline-block; width: 13pt; height: 13pt; background: #D52B1E; margin-left: 3pt; }
+  .headline { color: #D52B1E; font-size: 12.5pt; font-weight: 600; margin-top: 14pt; }
+  .status { margin-top: 8pt; font-size: 8.3pt; color: #59626D; display: flex; flex-wrap: wrap; align-items: center; }
+  .status span { display: inline-flex; align-items: center; }
+  .status span + span::before { content: ""; width: 4.5pt; height: 4.5pt; background: #D52B1E; display: inline-block; margin: 0 7pt; }
+  .photo { width: 36mm; height: 43mm; object-fit: cover; flex: none; }
+  .sec { display: grid; grid-template-columns: 44mm minmax(0, 1fr); gap: 0 14pt; border-top: 1.6pt solid #16191D; padding: 8pt 0 9pt; }
+  .sec > .lab { font-weight: 700; font-size: 8.9pt; }
+  .sec > .lab b { color: #D52B1E; font-weight: 700; margin-right: 6pt; }
+  .sec.full { display: block; }
+  .sec.full > .lab { margin-bottom: 7pt; }
+  .first { margin-top: 12pt; }
+  .contact { display: grid; grid-template-columns: auto auto auto; justify-content: space-between; gap: 0 12pt; align-items: start; white-space: nowrap; }
+  .contact div { line-height: 1.55; }
+  .qr { display: flex; align-items: center; gap: 6pt; color: #59626D; font-size: 7.5pt; }
+  .qr svg { width: 15mm; height: 15mm; display: block; }
+  .summary { font-size: 9.8pt; line-height: 1.48; }
+  .jobs { margin-top: 6pt; }
+  .job { display: grid; grid-template-columns: 44mm minmax(0, 1fr); gap: 0 14pt; margin-top: 8pt; break-inside: avoid; }
+  .job:first-child { margin-top: 0; }
+  .when b { font-weight: 700; display: block; }
+  .co { font-size: 10.3pt; font-weight: 700; }
+  .role { color: #D52B1E; font-weight: 600; margin-top: 1pt; }
+  ul.dash { list-style: none; margin-top: 3pt; }
+  ul.dash li { position: relative; padding-left: 11pt; margin: 2pt 0; }
+  ul.dash li::before { content: ""; position: absolute; left: 0; top: .66em; width: 6pt; height: 1.3pt; background: #16191D; }
+  .langs { display: flex; flex-wrap: wrap; gap: 2pt 16pt; }
+  .langs span { white-space: nowrap; }
+  .langs b { font-weight: 700; }
+  .page2 { break-before: page; }
+  .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8pt; }
+  .card { border: .8pt solid #D6D9D3; padding: 8pt 8pt 7pt; position: relative; break-inside: avoid; }
+  .card::before { content: ""; position: absolute; left: -.8pt; top: -.8pt; width: 26pt; height: 4pt; background: #D52B1E; }
+  .card h3 { font-size: 9.2pt; font-weight: 700; display: flex; align-items: center; gap: 6pt; }
+  .card h3 svg { width: 12pt; height: 12pt; flex: none; }
+  .card p { color: #59626D; font-size: 7.9pt; line-height: 1.35; margin: 2pt 0 6pt; }
+  .chips { display: flex; flex-wrap: wrap; gap: 4pt; }
+  .chips span { background: #EEF0EC; padding: 2pt 5.5pt; font-size: 7.7pt; font-weight: 500; }
+  .chips span.hit { background: #16191D; color: #fff; }
+  .proj { display: grid; grid-template-columns: 58mm minmax(0, 1fr); gap: 0 14pt; margin-bottom: 5pt; break-inside: avoid; }
+  .proj b { font-weight: 700; display: block; font-size: 9.2pt; }
+  .proj small { color: #D52B1E; font-size: 7.6pt; }
+  .edu + .edu { margin-top: 6pt; }
+  .edu b { font-weight: 700; font-size: 9.8pt; display: block; }
+  .edu .meta { color: #59626D; }
+  .certs { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14pt; }
+  .certs ul.dash { margin-top: 0; }
+  .certs ul.dash li { margin: 0 0 3pt; }
+  .refs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4pt 14pt; }
+  .refs b { display: block; font-weight: 700; }
+  .refs span { color: #59626D; }
+  .muted { color: #59626D; }
+  /* resserrage automatique si le CV dépasse 2 pages */
+  body.tight { font-size: 8.2pt; line-height: 1.36; }
+  body.tight .sec { padding: 6pt 0 7pt; }
+  body.tight .summary { font-size: 9.2pt; }
+  body.tight .job { margin-top: 6pt; }
+  body.tight .proj { margin-bottom: 3pt; }
+  body.tight .card p { margin-bottom: 4pt; }
+  body.tighter { font-size: 7.9pt; }
+  body.tighter .name { font-size: 36pt; }
+  body.tighter .photo { width: 32mm; height: 38mm; }
 </style>
 </head>
-<body>
+<body class="{{ density }}">
 <header>
   <div>
-    <h1>{{ p.identity.first_name }} <span>{{ p.identity.last_name }}</span></h1>
-    <p class="headline accent">{{ p.identity.headline[lang] }}</p>
-    <p class="status">{% for s in p.identity.status[lang] %}<span>{{ s }}</span>{% endfor %}</p>
-    <div class="contact">
-      {% if contact.phone %}<span>{{ contact.phone }}</span>{% endif %}
-      {% if contact.email %}<span>{{ contact.email }}</span>{% endif %}
-      {% if contact.address %}<span>{{ contact.address }}, {{ contact.postal_code }} {{ contact.city }}</span>{% else %}<span>{{ p.identity.city }}</span>{% endif %}
-      <span>{{ p.identity.linkedin }}</span>
-      <span>{{ p.identity.github }}</span>
-      <span>{{ p.identity.portfolio }}</span>
-    </div>
+    <div class="name">{{ p.identity.first_name }}<br>{{ p.identity.last_name }}<i></i></div>
+    <div class="headline">{{ p.identity.headline[lang] }}</div>
+    <div class="status">{% for s in p.identity.status[lang] %}<span>{{ s }}</span>{% endfor %}</div>
   </div>
   {% if contact.photo_data_uri %}<img class="photo" src="{{ contact.photo_data_uri }}" alt="Photo">{% endif %}
 </header>
 
-<h2><span class="accent">01</span>{{ "Profil" if lang == "fr" else "Profile" }}</h2>
-<p class="summary">{{ summary }}</p>
-<p class="keyskills"><b>{{ "Compétences clés :" if lang == "fr" else "Key skills:" }}</b> {{ top_skills | join(" · ") }}</p>
-
-<h2><span class="accent">02</span>{{ "Expérience professionnelle" if lang == "fr" else "Work experience" }}</h2>
-{% for e in experiences %}
-<div class="job">
-  <div class="job-head">
-    <div><span class="job-title">{{ e.company }}</span> · <span class="role">{{ e.role }}</span></div>
-    <div class="job-meta">{{ e.period }} · {{ e.place }}</div>
+<div class="sec first">
+  <div class="lab">Contact</div>
+  <div class="contact">
+    <div>{% if contact.phone %}{{ contact.phone }}<br>{% endif %}{% if contact.email %}{{ contact.email }}<br>{% endif %}{% if contact.address %}{{ contact.address }}<br>{{ contact.postal_code }} {{ contact.city }}{% else %}{{ p.identity.city }}{% endif %}</div>
+    <div>{{ p.identity.linkedin }}<br>{{ p.identity.github }}<br>{{ p.identity.portfolio }}</div>
+    <div class="qr">{{ qr | safe }}<span>{{ "Mon portfolio" if lang == "fr" else "My portfolio" }}</span></div>
   </div>
-  <ul>{% for b in e.bullets %}<li>{{ b }}</li>{% endfor %}</ul>
-</div>
-{% endfor %}
-
-<h2><span class="accent">03</span>{{ "Compétences" if lang == "fr" else "Skills" }}</h2>
-<div class="grid">
-  {% for g in groups %}<div><b>{{ g.name }} :</b> {{ g["items"] | join(", ") }}</div>{% endfor %}
 </div>
 
-<h2><span class="accent">04</span>{{ "Projets personnels" if lang == "fr" else "Personal projects" }}</h2>
-{% for pr in projects %}
-<div class="project"><b>{{ pr.name }}</b> <span class="muted">· {{ pr.link }}</span><br>{{ pr.text }}</div>
-{% endfor %}
+<div class="sec">
+  <div class="lab"><b>01</b>{{ "Profil" if lang == "fr" else "Profile" }}</div>
+  <div class="summary">{{ summary }}</div>
+</div>
 
-<h2><span class="accent">05</span>{{ "Formation" if lang == "fr" else "Education" }}</h2>
-{% for ed in p.education %}<div>{{ ed[lang] }}</div>{% endfor %}
+<div class="sec full">
+  <div class="lab"><b>02</b>{{ "Expérience" if lang == "fr" else "Experience" }}</div>
+  <div class="jobs">
+  {% for e in experiences %}
+    <div class="job">
+      <div class="when"><b>{{ e.period }}</b>{{ e.place }}</div>
+      <div>
+        <div class="co">{{ e.company }}</div>
+        <div class="role">{{ e.role }}</div>
+        <ul class="dash">{% for b in e.bullets %}<li>{{ b }}</li>{% endfor %}</ul>
+      </div>
+    </div>
+  {% endfor %}
+  </div>
+</div>
 
-<div class="two">
+<div class="sec">
+  <div class="lab"><b>03</b>{{ "Langues" if lang == "fr" else "Languages" }}</div>
+  <div class="langs">{% for l in languages %}<span><b>{{ l[0] }}</b>{{ l[1] }}</span>{% endfor %}</div>
+</div>
+
+<div class="sec full page2">
+  <div class="lab"><b>04</b>{{ "Compétences" if lang == "fr" else "Skills" }}</div>
+  <div class="cards">
+  {% for g in groups %}
+    <div class="card">
+      <h3>{{ icons[g.icon] | safe }}{{ g.name }}</h3>
+      <p>{{ g.desc }}</p>
+      <div class="chips">{% for it in g["items"] %}<span{% if it.hit %} class="hit"{% endif %}>{{ it.name }}</span>{% endfor %}</div>
+    </div>
+  {% endfor %}
+  </div>
+</div>
+
+<div class="sec full">
+  <div class="lab"><b>05</b>{{ "Projets personnels" if lang == "fr" else "Personal projects" }}</div>
+  {% for pr in projects %}
+  <div class="proj"><div><b>{{ pr.name }}</b><small>{{ pr.link }}</small></div><div>{{ pr.text }}</div></div>
+  {% endfor %}
+</div>
+
+<div class="sec">
+  <div class="lab"><b>06</b>{{ "Formation" if lang == "fr" else "Education" }}</div>
   <div>
-    <h2><span class="accent">06</span>Certifications</h2>
-    {% for c in p.certifications %}<div>{{ c }}</div>{% endfor %}
-  </div>
-  <div>
-    <h2><span class="accent">07</span>{{ "Langues" if lang == "fr" else "Languages" }}</h2>
-    {% for l in p.languages[lang] %}<div>{{ l }}</div>{% endfor %}
-    <h2><span class="accent">08</span>{{ "Centres d'intérêt" if lang == "fr" else "Interests" }}</h2>
-    <div>{{ p.interests[lang] }}</div>
+  {% for ed in education %}
+    <div class="edu"><b>{{ ed.title }}</b><div class="meta">{{ ed.meta }}</div>
+      {% if ed.bullets %}<ul class="dash">{% for b in ed.bullets %}<li>{{ b }}</li>{% endfor %}</ul>{% endif %}</div>
+  {% endfor %}
   </div>
 </div>
 
-<h2><span class="accent">09</span>{{ "Références" if lang == "fr" else "References" }}</h2>
-<div class="refs two">
-  {% for r in p.references %}<div><b>{{ r.name }}</b>, {{ r.role[lang] }}</div>{% endfor %}
-  <div class="muted">{{ "Coordonnées sur demande" if lang == "fr" else "Contact details on request" }}</div>
+<div class="sec">
+  <div class="lab"><b>07</b>Certifications</div>
+  <div class="certs">
+    <ul class="dash">{% for c in certs_left %}<li>{{ c }}</li>{% endfor %}</ul>
+    <ul class="dash">{% for c in certs_right %}<li>{{ c }}</li>{% endfor %}</ul>
+  </div>
+</div>
+
+<div class="sec">
+  <div class="lab"><b>08</b>{{ "Centres d'intérêt" if lang == "fr" else "Interests" }}</div>
+  <div>{{ p.interests[lang] }}</div>
+</div>
+
+<div class="sec full">
+  <div class="lab"><b>09</b>{{ "Références" if lang == "fr" else "References" }}</div>
+  <div class="refs">
+    {% for r in p.references %}<div><b>{{ r.name }}</b><span>{{ r.role[lang] }}</span></div>{% endfor %}
+    <div class="muted">{{ "Coordonnées sur demande" if lang == "fr" else "Contact details on request" }}</div>
+  </div>
 </div>
 </body>
 </html>

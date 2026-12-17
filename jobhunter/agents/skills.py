@@ -27,7 +27,7 @@ TECH_VOCABULARY = [
 
 @lru_cache
 def whitelist() -> list[str]:
-    return [item for group in profile()["skills"] for item in group["items"]]
+    return [item for group in profile()["skills"] for item in group["items"]] + list(profile().get("extra_allowed") or [])
 
 
 @lru_cache

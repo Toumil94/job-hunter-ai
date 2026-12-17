@@ -79,3 +79,25 @@ def test_daytime_notes_wait_for_the_morning_digest(db):
     notify.message("📪 Refus : BI Developer · Acme")
     notify.stash(db)
     assert "Refus" in notify.take_backlog(db) and notify.take_backlog(db) == ""
+
+
+def test_vie_offers_in_switzerland_only(monkeypatch):
+    from jobhunter import sources
+
+    fake = {"result": [
+        {"id": 1, "missionTitle": "Data Analyst", "organizationName": "A", "countryName": "SUISSE", "cityName": "GENEVE",
+         "missionDescription": "Power BI", "missionDuration": 12},
+        {"id": 2, "missionTitle": "Commercial export", "organizationName": "B", "countryName": "SUISSE",
+         "cityName": "GENEVE", "missionDescription": "vente"},
+        {"id": 3, "missionTitle": "Data Engineer", "organizationName": "C", "countryName": "ALLEMAGNE"}]}
+
+    class R:
+        ok, status_code = True, 200
+
+        def json(self):
+            return fake
+
+    monkeypatch.setattr(sources.requests, "post", lambda *a, **k: R())
+    jobs = sources.vie(["genev"])
+    assert [j.company for j in jobs] == ["A"] and jobs[0].source == "vie"
+    assert jobs[0].url.endswith("/offres/1") and not analyst.is_internship(jobs[0])
