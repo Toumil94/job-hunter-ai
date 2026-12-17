@@ -71,7 +71,8 @@ BUTTONS_JS = r"""
   .filter(b => { const r = b.getBoundingClientRect(); return r.width > 0 && r.height > 0 && !b.disabled; })
   .map((b, i) => { b.setAttribute('data-jh-btn', String(i));
      return { i, text: (b.innerText || b.value || b.getAttribute('aria-label') || '').trim().slice(0, 80),
-              type: b.type || '' }; })
+              type: b.type || '', inForm: !!b.closest('form'),
+              cookie: !!b.closest('[id*=cookie i],[class*=cookie i],[id*=consent i],[class*=consent i],[id*=didomi i],[id*=onetrust i],[class*=cmp i]') }; })
 """
 
 UNKNOWN, SKIP, CV, LETTER = "__UNKNOWN__", "__SKIP__", "__CV__", "__LETTER__"

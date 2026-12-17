@@ -94,11 +94,43 @@ def _click_apply(page):
     return None
 
 
+COOKIE_REJECT = re.compile(r"tout refuser|refuser|reject all|reject|decline|only necessary|necessary only|nécessaires "
+                           r"uniquement|nur notwendige|alle ablehnen|ablehnen|continuer sans accepter|continue without", re.I)
+COOKIE_ACCEPT = re.compile(r"accept all|accepter|tout accepter|j'accepte|alle akzeptieren|akzeptieren|i agree|ok, compris|got it",
+                           re.I)
+
+
+def dismiss_cookies(page) -> None:
+    """Ferme la bannière de cookies, en refusant les cookies facultatifs quand c'est possible."""
+    for pattern in (COOKIE_REJECT, COOKIE_ACCEPT):
+        for fr in page.frames:
+            try:
+                for b in form.buttons(fr):
+                    if b.get("cookie") and pattern.search(b["text"]):
+                        safe_click(fr.locator(f'[data-jh-btn="{b["i"]}"]'))
+                        page.wait_for_timeout(800)
+                        return
+            except Exception:
+                continue
+
+
+def safe_click(loc, timeout: int = 6000) -> None:
+    """Clic normal, puis forcé, puis en JavaScript (éléments recouverts ou animés)."""
+    try:
+        loc.click(timeout=timeout)
+    except Exception:
+        try:
+            loc.click(timeout=3000, force=True)
+        except Exception:
+            loc.evaluate("el => el.click()")
+
+
 def resolve(page, job: Job):
     """Suit les redirections jusqu'au vrai formulaire (max 4 sauts)."""
     page.goto(job.apply_url or job.url, wait_until="domcontentloaded", timeout=45000)
     page.wait_for_timeout(2500)
     for _ in range(4):
+        dismiss_cookies(page)
         ats = detect.ats_from_url(page.url)
         if ats in detect.NEVER_AUTOMATE:
             raise Blocked(f"candidature via {ats} : à faire toi-même pour protéger ton compte")
@@ -142,6 +174,7 @@ def _handle_verification(page, job: Job, started: datetime) -> None:
 def fill_and_submit(page, job: Job, files: dict, store: Store) -> str:
     """Remplit le formulaire étape par étape. Renvoie 'submitted' ou 'dry_run'."""
     for step in range(MAX_STEPS):
+        dismiss_cookies(page)
         if detect.captcha_state(page) == "blocking":
             raise Blocked("CAPTCHA à résoudre")
         if detect.login_wall(page):
@@ -153,12 +186,13 @@ def fill_and_submit(page, job: Job, files: dict, store: Store) -> str:
         result = form.fill(frame, fields, answers, files)
         if result.blocking:
             raise Blocked("questions sans réponse sûre : " + " ; ".join(result.blocking[:4]))
-        btns = form.buttons(frame)
+        btns = [b for b in form.buttons(frame) if not b.get("cookie") and not THIRD_PARTY.search(b["text"])
+                and not re.search(r"sign in|connexion|log ?in|se connecter|anmelden", b["text"], re.I)]
+        btns.sort(key=lambda b: not b.get("inForm"))   # d'abord les boutons du formulaire
         nxt = next((b for b in btns if any(w in b["text"].lower() for w in detect.NEXT_WORDS)), None)
-        sub = next((b for b in btns if any(w in b["text"].lower() for w in detect.SUBMIT_WORDS)
-                    and not re.search(r"linkedin|indeed|google|sign in|connexion|log ?in", b["text"], re.I)), None)
+        sub = next((b for b in btns if any(w in b["text"].lower() for w in detect.SUBMIT_WORDS)), None)
         if nxt and not (sub and step > 0 and result.filled == 0):
-            frame.locator(f'[data-jh-btn="{nxt["i"]}"]').click(timeout=8000)
+            safe_click(frame.locator(f'[data-jh-btn="{nxt["i"]}"]'))
             page.wait_for_timeout(3000)
             continue
         if not sub:
@@ -166,7 +200,7 @@ def fill_and_submit(page, job: Job, files: dict, store: Store) -> str:
         if not live():
             return "dry_run"
         started = datetime.now(UTC)
-        frame.locator(f'[data-jh-btn="{sub["i"]}"]').click(timeout=8000)
+        safe_click(frame.locator(f'[data-jh-btn="{sub["i"]}"]'))
         page.wait_for_timeout(6000)
         if detect.is_success(page):
             return "submitted"

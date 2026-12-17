@@ -77,3 +77,14 @@ def test_guards(db, ready_job, monkeypatch):
                 status=Status.APPLIED.value)
     db.save(other)
     assert "déjà postulé" in applier.guard(job, db)
+
+
+@needs_browser
+def test_cookie_banner_is_dismissed(db, ready_job, site, monkeypatch):
+    monkeypatch.setenv("APPLY_MODE", "live")
+    from jobhunter import config
+
+    config.settings.cache_clear()
+    job, _ = ready_job
+    job.url = f"{site}/cookie.html"
+    assert applier.apply(job, db) == Status.APPLIED.value

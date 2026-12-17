@@ -3,7 +3,7 @@
 #   - chaque matin (≈ 6 h 40 à Genève) : cycle complet
 #   - toutes les 2 h en journée : lecture des réponses dans Gmail
 # Tout se pilote aussi à la main : onglet Actions > Job Hunter agents > Run workflow.
-# Après chaque passage (y compris la lecture de la boîte mail), les chiffres (anonymes) et le suivi (chiffré) sont publiés sur la
+# Après chaque passage, lecture de la boîte mail comprise, les chiffres (anonymes) et le suivi (chiffré) sont publiés sur la
 # branche « data », que lisent les pages du portfolio sur Netlify.
 # =============================================================================
 name: Job Hunter agents
