@@ -104,11 +104,17 @@ def public_stats(store: Store) -> dict:
             agent = "Postulant"
             text = {"ready": "formulaire rempli (simulation)", "applied": "candidature envoyée",
                     "needs_you": "dossier transmis à Lyes"}[d["to"]] + f" · {_anon_title(job)}"
-        elif kind in ("email",) or (kind == "status" and d.get("to") in ("followed_up", "interview", "rejected")):
+        elif kind == "email" and d.get("type") in ("ack", "info_request"):
+            agent = "Relanceur"
+            text = {"ack": "accusé de réception classé", "info_request": "le recruteur attend une réponse"}[d["type"]]
+            text += f" · {_anon_title(job)}"
+        elif kind == "status" and d.get("to") in ("followed_up", "interview", "rejected", "offer"):
             agent, text = "Relanceur", {"followed_up": "relance", "interview": "invitation à un entretien",
-                                        "rejected": "réponse négative classée"}.get(d.get("to"), "e-mail classé")
+                                        "rejected": "réponse négative classée", "offer": "offre reçue"}[d["to"]]
             text += f" · {_anon_title(job)}"
         else:
+            continue
+        if feed and feed[-1]["text"] == text:
             continue
         feed.append({"at": e["at"], "agent": agent, "text": text})
         if len(feed) >= 30:

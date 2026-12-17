@@ -312,7 +312,7 @@ def run(store: Store, job_id: str | None = None) -> dict:
         jobs = sorted(store.list([Status.TO_APPLY.value]), key=lambda j: -(j.score or 0))
         # une seconde chance pour les dossiers tombés sur une erreur technique
         jobs += [j for j in store.list([Status.NEEDS_YOU.value])
-                 if j.notes.startswith(("Error", "Timeout", "Target", "Runtime", "Value", "Key", "Type", "Attribute"))
+                 if j.notes.startswith("erreur technique")
                  and j.analysis.get("tech_retries", 0) < 2]
     counts: dict[str, int] = {}
     delay = settings()["apply"]["delay_between_seconds"]
