@@ -69,6 +69,12 @@ def _day(iso: str) -> str:
     return (iso or "")[:10]
 
 
+def _from_company(sender: str, job: Job) -> bool:
+    """N'affiche que les e-mails qui viennent vraiment de l'entreprise (garde-fou du flux public)."""
+    token = (company_key(job.company).split() or [""])[0]
+    return bool(sender) and (sender == job.contact_email or (len(token) > 2 and token in sender.split("@")[-1]))
+
+
 def public_stats(store: Store) -> dict:
     jobs = store.list(limit=5000)
     now = datetime.now(UTC)
@@ -104,7 +110,7 @@ def public_stats(store: Store) -> dict:
             agent = "Postulant"
             text = {"ready": "formulaire rempli (simulation)", "applied": "candidature envoyée",
                     "needs_you": "dossier transmis à Lyes"}[d["to"]] + f" · {_anon_title(job)}"
-        elif kind == "email" and d.get("type") in ("ack", "info_request"):
+        elif kind == "email" and d.get("type") in ("ack", "info_request") and _from_company(d.get("from", ""), job):
             agent = "Relanceur"
             text = {"ack": "accusé de réception classé", "info_request": "le recruteur attend une réponse"}[d["type"]]
             text += f" · {_anon_title(job)}"
