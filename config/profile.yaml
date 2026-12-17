@@ -19,6 +19,15 @@ identity:
   github: "github.com/Toumil94"
   portfolio: "toumilyes.netlify.app"
 
+# Coordonnées déjà publiques sur le CV du portfolio (un secret CANDIDATE_* du même nom les remplace).
+contact:
+  email: "toumilyes15@gmail.com"
+  phone: "+41 76 522 17 46"
+  address: "Rue Charles-Humbert 6"
+  postal_code: "1205"
+  city: "Genève"
+  photo_url: "https://raw.githubusercontent.com/Toumil94/lyestoumi.github.io/main/assets/lyes-toumi.jpg"
+
 summary:
   fr: >-
     Diplômé ingénieur du CESI en 2025, j'ai fait trois ans d'alternance dans l'équipe data

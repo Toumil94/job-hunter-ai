@@ -33,6 +33,7 @@ def ready_job(db, site, monkeypatch):
     monkeypatch.setattr(applier.notify, "photo", lambda *a, **k: sent.append("photo"))
     monkeypatch.setattr(applier.notify, "message", lambda *a, **k: sent.append("msg"))
     monkeypatch.setattr(applier.notify, "document", lambda *a, **k: sent.append("doc"))
+    monkeypatch.setattr(applier.notify, "send_now", lambda *a, **k: sent.append("now"))
     job = Job(title="Junior Data Analyst", company="Exemple Bank", url=f"{site}/offer.html", score=88,
               language="en", status=Status.TO_APPLY.value, analysis={"matched_skills": ["Power BI", "SQL"]})
     db.save(job)
@@ -44,7 +45,7 @@ def test_dry_run_fills_without_sending(db, ready_job):
     job, sent = ready_job
     assert applier.apply(job, db) == Status.READY.value
     assert job.apply_url.endswith("/form.html")           # a suivi « Apply » depuis l'annonce
-    assert "photo" in sent and job.analysis["screenshot"]
+    assert "msg" in sent and job.analysis["screenshot"]
 
 
 @needs_browser

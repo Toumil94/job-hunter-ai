@@ -39,27 +39,46 @@ def profile() -> dict:
     return yaml.safe_load((ROOT / "config" / "profile.yaml").read_text(encoding="utf-8"))
 
 
+def _contact(key: str, default: str = "") -> str:
+    return env(f"CANDIDATE_{key.upper()}") or str((profile().get("contact") or {}).get(key, "") or default)
+
+
 @dataclass
 class Contact:
-    """Coordonnées privées : uniquement depuis l'environnement (secrets)."""
+    """Coordonnées : secrets CANDIDATE_* en priorité, sinon la section contact du profil."""
 
-    email: str = field(default_factory=lambda: env("CANDIDATE_EMAIL") or env("EMAIL_SENDER"))
-    phone: str = field(default_factory=lambda: env("CANDIDATE_PHONE"))
-    address: str = field(default_factory=lambda: env("CANDIDATE_ADDRESS"))
-    postal_code: str = field(default_factory=lambda: env("CANDIDATE_POSTAL_CODE"))
-    city: str = field(default_factory=lambda: env("CANDIDATE_CITY", "Genève"))
-    birth_date: str = field(default_factory=lambda: env("CANDIDATE_BIRTH_DATE"))
+    email: str = field(default_factory=lambda: _contact("email") or env("EMAIL_SENDER"))
+    phone: str = field(default_factory=lambda: _contact("phone"))
+    address: str = field(default_factory=lambda: _contact("address"))
+    postal_code: str = field(default_factory=lambda: _contact("postal_code"))
+    city: str = field(default_factory=lambda: _contact("city", "Genève"))
+    birth_date: str = field(default_factory=lambda: _contact("birth_date"))
 
     @property
     def photo_data_uri(self) -> str:
-        """Photo en base64 (secret CANDIDATE_PHOTO_B64) ou fichier local private/photo.jpg."""
-        raw = env("CANDIDATE_PHOTO_B64")
-        if raw:
-            return f"data:image/jpeg;base64,{raw}"
-        local = ROOT / "private" / "photo.jpg"
-        if local.exists():
-            return "data:image/jpeg;base64," + base64.b64encode(local.read_bytes()).decode()
-        return ""
+        return _photo()
+
+
+@lru_cache
+def _photo() -> str:
+    """Photo : secret CANDIDATE_PHOTO_B64, fichier private/photo.jpg, ou la photo publique du portfolio."""
+    raw = env("CANDIDATE_PHOTO_B64")
+    if raw:
+        return f"data:image/jpeg;base64,{raw}"
+    local = ROOT / "private" / "photo.jpg"
+    if local.exists():
+        return "data:image/jpeg;base64," + base64.b64encode(local.read_bytes()).decode()
+    url = _contact("photo_url")
+    if url and not env("JOBHUNTER_NO_NETWORK"):
+        try:
+            import requests
+
+            r = requests.get(url, timeout=15)
+            if r.ok and r.headers.get("content-type", "").startswith("image"):
+                return f"data:{r.headers['content-type']};base64," + base64.b64encode(r.content).decode()
+        except Exception:
+            pass
+    return ""
 
 
 def full_name() -> str:

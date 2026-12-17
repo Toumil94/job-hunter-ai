@@ -42,7 +42,7 @@ class Mail:
 
 
 def send(to: str, subject: str, body: str, attachments: list[tuple[str, bytes, str]] | None = None,
-         reply_to_msgid: str = "") -> str:
+         reply_to_msgid: str = "", html_body: str = "") -> str:
     msg = EmailMessage()
     msg["From"] = f"{full_name()} <{env('EMAIL_SENDER')}>"
     msg["To"] = to
@@ -52,6 +52,8 @@ def send(to: str, subject: str, body: str, attachments: list[tuple[str, bytes, s
         msg["In-Reply-To"] = reply_to_msgid
         msg["References"] = reply_to_msgid
     msg.set_content(body)
+    if html_body:
+        msg.add_alternative(html_body, subtype="html")
     for name, data, mime in attachments or []:
         maintype, subtype = mime.split("/", 1)
         msg.add_attachment(data, maintype=maintype, subtype=subtype, filename=name)

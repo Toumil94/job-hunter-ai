@@ -10,7 +10,7 @@ from __future__ import annotations
 from collections import Counter
 from datetime import UTC, datetime, timedelta
 
-from .. import notify
+from .. import export, notify
 from ..config import env, settings
 from ..models import STATUS_LABELS_FR, Job, Status
 from ..store import Store
@@ -63,9 +63,12 @@ def digest(store: Store) -> str:
                         if s["by_status"].get(st.value))
     if funnel:
         lines.append(f"\n📊 {funnel}")
-    if env("DASHBOARD_URL"):
-        lines.append(f"\n<a href=\"{notify.esc(env('DASHBOARD_URL'))}\">Ouvrir le dashboard</a>")
+    link = env("DASHBOARD_URL") or export.dashboard_link()
+    if link:
+        lines.append(f"\n📱 <a href=\"{notify.esc(link)}\">Ouvrir mon suivi</a> (lien personnel, ne pas partager)")
+    lines.append("🕹️ Pilotage : envoie-toi un e-mail avec l'objet « JH pause », « JH reprise », "
+                 "« JH postuler &lt;id&gt; » ou « JH ecarter &lt;id&gt; ».")
     text = "\n".join(lines)
     if settings()["notify"]["daily_digest"]:
-        notify.message(text)
+        notify._buffer.insert(0, text)
     return text

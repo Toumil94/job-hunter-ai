@@ -233,7 +233,7 @@ def apply_web(job: Job, store: Store) -> None:
                 store.set_status(job, Status.APPLIED, route="web", ats=job.ats)
             else:
                 store.set_status(job, Status.READY, route="web", ats=job.ats, dry_run=True)
-                notify.photo("formulaire.jpg", shot, f"🧪 Formulaire rempli (non envoyé) : {notify.esc(job.label)}")
+                notify.message(f"🧪 Formulaire rempli, non envoyé (simulation) : {notify.esc(job.label)}")
         except Blocked:
             try:
                 shot_path, _ = _shot(page, store, job, "blocage")
@@ -251,14 +251,20 @@ def handoff(job: Job, store: Store, reason: str) -> None:
     job.notes = reason
     store.set_status(job, Status.NEEDS_YOU, reason=reason)
     link = job.apply_url or job.url
-    notify.message(f"✋ <b>À finir par toi</b> : {notify.esc(job.label)} ({job.score}/100)\n"
-                   f"Raison : {notify.esc(reason)}\n<a href=\"{notify.esc(link)}\">Ouvrir l'offre</a>")
     for path in (job.cv_path, job.letter_path):
         if path:
             try:
                 notify.document(Path(path).name, store.get_file(path))
             except Exception:
                 pass
+    notify.send_now(
+        f"À finir : {job.title} · {job.company}",
+        f"✋ <b>À finir par toi</b> : {notify.esc(job.label)} ({job.score}/100)\n"
+        f"Raison : {notify.esc(reason)}\n\n"
+        f"<a href=\"{notify.esc(link)}\">Ouvrir le formulaire</a>\n\n"
+        f"Ton CV et ta lettre adaptés à cette offre sont en pièces jointes.\n"
+        f"Une fois envoyé, réponds juste à cet e-mail avec « JH postule {job.id} » (ou attends l'accusé de "
+        f"réception : il sera détecté tout seul).")
 
 
 def apply(job: Job, store: Store) -> str:
@@ -287,7 +293,7 @@ def apply(job: Job, store: Store) -> str:
         handoff(job, store, f"erreur technique ({type(exc).__name__})")
         return "error"
     if job.status == Status.APPLIED.value:
-        notify.message(f"✅ <b>Candidature envoyée</b> : {notify.esc(job.label)} ({job.score}/100)", silent=True)
+        notify.message(f"✅ <b>Candidature envoyée</b> : {notify.esc(job.label)} ({job.score}/100)")
     return job.status
 
 
@@ -298,8 +304,12 @@ def run(store: Store, job_id: str | None = None) -> dict:
         jobs = sorted(store.list([Status.TO_APPLY.value]), key=lambda j: -(j.score or 0))
     counts: dict[str, int] = {}
     delay = settings()["apply"]["delay_between_seconds"]
+    attempts = 0
     for i, job in enumerate(jobs):
+        if attempts >= settings()["apply"]["max_per_day"]:
+            break  # le reste attend le prochain passage
         outcome = apply(job, store)
+        attempts += outcome != "skipped"
         counts[outcome] = counts.get(outcome, 0) + 1
         if outcome == "skipped" and "quota" in (guard(job, store) or ""):
             break

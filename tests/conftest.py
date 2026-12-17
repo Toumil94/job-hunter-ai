@@ -18,6 +18,7 @@ def isolated(tmp_path, monkeypatch):
                 "TELEGRAM_BOT_TOKEN", "EMAIL_SENDER", "EMAIL_APP_PASSWORD", "APPLY_MODE"):
         monkeypatch.delenv(var, raising=False)
     monkeypatch.setenv("JOBHUNTER_DATA_DIR", str(tmp_path))
+    monkeypatch.setenv("JOBHUNTER_NO_NETWORK", "1")
     from jobhunter import config, store
 
     monkeypatch.setattr(config, "DATA_DIR", tmp_path)

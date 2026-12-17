@@ -69,18 +69,58 @@ def classify(m: mail.Mail, job: Job) -> dict:
                                              title=job.title, company=job.company), max_tokens=400)
 
 
+COMMANDS = {
+    "pause": None, "reprise": None, "reprendre": None,
+    "postuler": Status.TO_APPLY, "ecarter": Status.SKIPPED, "écarter": Status.SKIPPED,
+    "postule": Status.APPLIED, "entretien": Status.INTERVIEW, "refus": Status.REJECTED,
+}
+
+
+def run_command(store: Store, subject: str) -> str:
+    """Pilotage par e-mail : un e-mail à toi-même dont l'objet commence par « JH ».
+    Ex. « JH pause », « JH reprise », « JH postuler 3f2a9c1b7d4e », « JH ecarter <id> »."""
+    words = subject.split()
+    if len(words) < 2 or words[0].upper() != "JH":
+        return ""
+    cmd = words[1].lower()
+    if cmd not in COMMANDS:
+        return f"commande inconnue : {cmd}"
+    if cmd == "pause":
+        store.set_setting("paused", "true")
+        return "agents en pause"
+    if cmd in ("reprise", "reprendre"):
+        store.set_setting("paused", "false")
+        return "agents relancés"
+    if len(words) < 3:
+        return "identifiant d'offre manquant"
+    job = store.get(words[2].strip())
+    if not job:
+        return f"offre {words[2]} introuvable"
+    status = COMMANDS[cmd]
+    if status == Status.APPLIED:
+        job.applied_at = job.applied_at or now_iso()
+    store.set_status(job, status, via="email_command")
+    return f"{job.label} → {status.value}"
+
+
 def inbox(store: Store, hours: float = 26) -> int:
     if not mail.configured():
         print("📭 Relanceur : Gmail non configuré")
         return 0
     jobs = store.list([s.value for s in TRACKED])
-    if not jobs:
-        return 0
     seen = set(filter(None, store.get_setting("seen_mails", "").split(",")))
     me = env("EMAIL_SENDER").lower()
     handled = 0
     for m in mail.fetch_recent(hours=hours):
-        if m.uid in seen or m.sender == me:
+        if m.uid in seen:
+            continue
+        if m.sender == me:
+            seen.add(m.uid)
+            for line in [m.subject, *m.text.splitlines()[:3]]:
+                done = run_command(store, line.replace("Re:", "").replace("RE:", "").strip())
+                if done:
+                    notify.message(f"🕹️ Commande reçue : {notify.esc(done)}")
+                    break
             continue
         seen.add(m.uid)
         job = match_job(m, jobs)
@@ -103,14 +143,17 @@ def inbox(store: Store, hours: float = 26) -> int:
             notify.message(f"📪 Refus : {label}\n<i>{summary}</i>", silent=True)
         elif kind == "interview":
             store.set_status(job, Status.INTERVIEW, via="email", date=result.get("date", ""))
-            notify.message(f"🎉 <b>Entretien</b> : {label}\n{summary}\n👉 {notify.esc(result.get('action', ''))}")
+            notify.message(f"🎉 <b>Entretien</b> : {label}\n{summary}\n👉 {notify.esc(result.get('action', ''))}",
+                           urgent=True, subject=f"🎉 Entretien : {job.company}")
         elif kind == "offer":
             store.set_status(job, Status.OFFER, via="email")
-            notify.message(f"🏆 <b>Offre reçue</b> : {label}\n{summary}")
+            notify.message(f"🏆 <b>Offre reçue</b> : {label}\n{summary}", urgent=True,
+                           subject=f"🏆 Offre : {job.company}")
         elif kind == "info_request":
             store.save(job, "info_request")
             notify.message(f"❓ <b>Le recruteur attend une réponse</b> : {label}\n{summary}\n"
-                           f"👉 {notify.esc(result.get('action', ''))}")
+                           f"👉 {notify.esc(result.get('action', ''))}", urgent=True,
+                           subject=f"❓ Réponse attendue : {job.company}")
         elif kind == "ack" and job.status in (Status.READY.value, Status.NEEDS_YOU.value):
             # Tu as fini la candidature toi-même : l'accusé de réception le confirme
             job.applied_at = job.applied_at or job.last_contact_at

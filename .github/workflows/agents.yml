@@ -3,6 +3,8 @@
 #   - chaque matin (≈ 6 h 40 à Genève) : cycle complet
 #   - toutes les 2 h en journée : lecture des réponses dans Gmail
 # Tout se pilote aussi à la main : onglet Actions > Job Hunter agents > Run workflow.
+# Après chaque passage, les chiffres (anonymes) et le suivi (chiffré) sont publiés sur la
+# branche « data », que lisent les pages du portfolio sur Netlify.
 # =============================================================================
 name: Job Hunter agents
 
@@ -10,6 +12,9 @@ on:
   schedule:
     - cron: "37 5 * * *"        # cycle quotidien (heure UTC)
     - cron: "15 7-19/2 * * *"   # boîte mail
+  push:
+    branches: [main]
+    paths: [".github/workflows/agents.yml"]   # un passage complet quand ce fichier change
   workflow_dispatch:
     inputs:
       command:
@@ -23,14 +28,17 @@ concurrency:
   cancel-in-progress: false
 
 permissions:
-  contents: read
+  contents: write   # publication de la branche « data »
 
 jobs:
   agents:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:
+      EXPORT_DIR: site_data
       APPLY_MODE: ${{ vars.APPLY_MODE }}
+      DASHBOARD_KEY: ${{ secrets.DASHBOARD_KEY }}
+      NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
       DASHBOARD_URL: ${{ vars.DASHBOARD_URL }}
       GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -63,7 +71,9 @@ jobs:
       - name: Choisir la commande
         id: cmd
         run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+          if [ "${{ github.event_name }}" = "push" ]; then
+            echo "name=run" >> "$GITHUB_OUTPUT"
+          elif [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             echo "name=${{ inputs.command }}" >> "$GITHUB_OUTPUT"
           elif [ "${{ github.event.schedule }}" = "15 7-19/2 * * *" ]; then
             echo "name=inbox" >> "$GITHUB_OUTPUT"
@@ -78,10 +88,10 @@ jobs:
             run|apply) python -m playwright install --with-deps chromium ;;
           esac
 
-      # Sans Supabase, la base SQLite reste dans le cache privé d'Actions (jamais publiée)
-      - name: Restaurer la base locale
+      # Sans Supabase, la base SQLite reste dans le cache privé d'Actions (jamais publiée en clair)
+      - name: Restaurer la base
         if: env.SUPABASE_URL == ''
-        uses: actions/cache@v4
+        uses: actions/cache/restore@v4
         with:
           path: data
           key: jobhunter-db-${{ github.run_id }}
@@ -89,3 +99,25 @@ jobs:
 
       - name: Lancer les agents (${{ steps.cmd.outputs.name }})
         run: python -m jobhunter ${{ steps.cmd.outputs.name }}
+
+      - name: Sauvegarder la base
+        if: always() && env.SUPABASE_URL == ''
+        uses: actions/cache/save@v4
+        with:
+          path: data
+          key: jobhunter-db-${{ github.run_id }}
+
+      - name: Publier les données pour le portfolio
+        if: always()
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          [ -d site_data ] || exit 0
+          cd site_data
+          git init -q -b data
+          git config user.name "job-hunter-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          printf "Données générées par les agents. Le dossier private/ est chiffré (AES-256-GCM).\n" > README.md
+          git add -A
+          git commit -qm "Données du $(date -u '+%F %H:%M') UTC"
+          git push -qf "https://x-access-token:${TOKEN}@github.com/${{ github.repository }}.git" data

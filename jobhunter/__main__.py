@@ -17,7 +17,7 @@ from __future__ import annotations
 import argparse
 import sys
 
-from . import llm, mail, notify
+from . import export, llm, mail, notify
 from .agents import analyst, applier, followup, scout, tracker, writer
 from .config import env, settings
 from .store import SupabaseStore, get_store
@@ -28,11 +28,10 @@ def check() -> int:
         ("IA gratuite (Groq / Gemini)", llm.available()),
         ("Offres Adzuna", bool(env("ADZUNA_APP_ID") and env("ADZUNA_APP_KEY"))),
         ("Offres Jooble", bool(env("JOOBLE_API_KEY"))),
-        ("Base Supabase (dashboard)", isinstance(get_store(), SupabaseStore)),
+        ("Base Supabase (facultatif)", isinstance(get_store(), SupabaseStore)),
         ("Gmail (envoi + lecture)", mail.configured()),
-        ("Telegram (notifications)", bool(env("TELEGRAM_BOT_TOKEN") and env("TELEGRAM_CHAT_ID"))),
-        ("Coordonnées privées (CANDIDATE_PHONE…)", bool(env("CANDIDATE_PHONE"))),
-        ("Photo du CV (CANDIDATE_PHOTO_B64)", bool(env("CANDIDATE_PHOTO_B64"))),
+        ("Notifications par e-mail", mail.configured()),
+        ("Lien du dashboard chiffré", bool(export.key())),
         ("Mot de passe comptes candidats (ATS_PASSWORD)", bool(env("ATS_PASSWORD"))),
     ]
     for name, ok in rows:
@@ -44,8 +43,9 @@ def check() -> int:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="jobhunter", description="Équipe d'agents de candidature")
     parser.add_argument("command", choices=["run", "scout", "analyze", "digest", "write", "apply", "inbox",
-                                            "followup", "check"])
+                                            "followup", "export", "check"])
     parser.add_argument("--id", help="identifiant d'une offre")
+    parser.add_argument("--out", default=env("EXPORT_DIR"), help="dossier d'export pour les pages du portfolio")
     args = parser.parse_args(argv)
 
     if args.command == "check":
@@ -82,8 +82,10 @@ def main(argv: list[str] | None = None) -> int:
             followup.inbox(store, hours=6)
         elif args.command == "followup":
             followup.followups(store)
+        if args.out and args.command != "check":
+            export.write(store, args.out)
     finally:
-        notify.flush()
+        notify.flush("Point du jour" if args.command in ("run", "digest") else "Mises à jour")
     return 0
 
 

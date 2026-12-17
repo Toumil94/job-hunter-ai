@@ -34,3 +34,14 @@ def test_ghosted_after_30_days(db):
     db.save(job)
     followup.followups(db)
     assert db.get(job.id).status == Status.GHOSTED.value
+
+
+def test_email_commands(db):
+    job = Job(title="Data Analyst", company="Acme", status=Status.NEW.value)
+    db.save(job)
+    assert followup.run_command(db, "JH pause") == "agents en pause" and db.paused()
+    followup.run_command(db, "JH reprise")
+    assert not db.paused()
+    assert "to_apply" in followup.run_command(db, f"JH postuler {job.id}")
+    assert db.get(job.id).status == Status.TO_APPLY.value
+    assert followup.run_command(db, "[Job Hunter] Point du jour") == ""

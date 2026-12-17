@@ -1,76 +1,104 @@
 """
-Notifications sur ton téléphone via un bot Telegram (gratuit).
-Repli sur un e-mail à toi-même si Telegram n'est pas configuré.
+Notifications sur ton téléphone, sans nouveau compte : par e-mail dans ta boîte Gmail.
+
+- message(..., urgent=True) : e-mail immédiat (entretien, recruteur qui attend une réponse).
+- send_now(...)             : e-mail immédiat avec pièces jointes (dossier à finir : CV + lettre).
+- message(...)              : regroupé dans un seul e-mail en fin de passage (flush).
+- Telegram (TELEGRAM_BOT_TOKEN) et ntfy (NTFY_TOPIC, appli gratuite sans compte) restent possibles en plus.
 """
 
 from __future__ import annotations
 
 import html
+import re
 
 import requests
 
 from . import mail
 from .config import env
 
-API = "https://api.telegram.org/bot{token}/{method}"
-_buffer: list[str] = []  # messages à envoyer en un seul e-mail si Telegram est absent
+_buffer: list[str] = []
+_attachments: list[tuple[str, bytes, str]] = []
 
-
-def _telegram(method: str, **kwargs) -> bool:
-    token, chat = env("TELEGRAM_BOT_TOKEN"), env("TELEGRAM_CHAT_ID")
-    if not (token and chat):
-        return False
-    data = {"chat_id": chat, **kwargs.pop("data", {})}
-    try:
-        r = requests.post(API.format(token=token, method=method), data=data, timeout=30, **kwargs)
-        return r.ok
-    except requests.RequestException:
-        return False
+STYLE = ("font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;font-size:15px;line-height:1.5;"
+         "color:#16191D;max-width:640px")
 
 
 def esc(text) -> str:
     return html.escape(str(text or ""))
 
 
-def message(text_html: str, silent: bool = False) -> None:
-    """Envoie un message (HTML Telegram : <b>, <i>, <a href>)."""
-    for chunk in [text_html[i:i + 3900] for i in range(0, len(text_html), 3900)] or [""]:
-        ok = _telegram("sendMessage", data={"text": chunk, "parse_mode": "HTML",
-                                            "disable_web_page_preview": "true",
-                                            "disable_notification": str(silent).lower()})
-        if not ok:
-            _buffer.append(chunk)
-            return
+def _plain(text_html: str) -> str:
+    text = re.sub(r'<a href="([^"]+)">([^<]*)</a>', r"\2 (\1)", text_html)
+    return html.unescape(re.sub(r"<[^>]+>", "", text))
+
+
+def _push_extras(text_html: str) -> None:
+    """Canaux facultatifs : Telegram et ntfy."""
+    token, chat = env("TELEGRAM_BOT_TOKEN"), env("TELEGRAM_CHAT_ID")
+    if token and chat:
+        try:
+            requests.post(f"https://api.telegram.org/bot{token}/sendMessage", timeout=20,
+                          data={"chat_id": chat, "text": text_html[:3900], "parse_mode": "HTML",
+                                "disable_web_page_preview": "true"})
+        except requests.RequestException:
+            pass
+    topic = env("NTFY_TOPIC")
+    if topic:
+        try:
+            requests.post(f"https://ntfy.sh/{topic}", data=_plain(text_html)[:3000].encode(), timeout=20,
+                          headers={"Title": "Job Hunter"})
+        except requests.RequestException:
+            pass
+
+
+def email(subject: str, text_html: str, attachments: list[tuple[str, bytes, str]] | None = None) -> bool:
+    to = env("EMAIL_RECIPIENT") or env("EMAIL_SENDER")
+    body = f"<div style=\"{STYLE}\">{text_html.replace(chr(10), '<br>')}</div>"
+    if not (to and mail.configured()):
+        print(f"[notification] {subject}\n{_plain(text_html)}")
+        return False
+    try:
+        mail.send(to, f"[Job Hunter] {subject}", _plain(text_html), attachments, html_body=body)
+        return True
+    except Exception as exc:  # pragma: no cover
+        print(f"Notification impossible : {exc}")
+        return False
+
+
+def message(text_html: str, urgent: bool = False, subject: str = "", silent: bool = False) -> None:
+    _push_extras(text_html)
+    if urgent:
+        email(subject or _plain(text_html).split("\n")[0][:90], text_html)
+    else:
+        _buffer.append(text_html)
 
 
 def document(name: str, data: bytes, caption_html: str = "") -> None:
-    _telegram("sendDocument", data={"caption": caption_html[:1000], "parse_mode": "HTML"},
-              files={"document": (name, data)})
+    """Pièce jointe ajoutée au prochain e-mail."""
+    mime = "application/pdf" if name.lower().endswith(".pdf") else "image/jpeg"
+    _attachments.append((name, data, mime))
+    if caption_html:
+        _buffer.append(caption_html)
 
 
 def photo(name: str, data: bytes, caption_html: str = "") -> None:
-    _telegram("sendPhoto", data={"caption": caption_html[:1000], "parse_mode": "HTML"},
-              files={"photo": (name, data)})
+    document(name, data, caption_html)
 
 
-def flush() -> None:
-    """Envoie en un seul e-mail les messages que Telegram n'a pas pu livrer."""
-    if not _buffer:
+def send_now(subject: str, text_html: str) -> None:
+    """E-mail immédiat avec les pièces jointes en attente."""
+    _push_extras(text_html)
+    files = list(_attachments)
+    _attachments.clear()
+    email(subject, text_html, files)
+
+
+def flush(subject: str = "Mises à jour") -> None:
+    if not _buffer and not _attachments:
         return
     text = "\n\n".join(_buffer)
+    files = list(_attachments)
     _buffer.clear()
-    _email_fallback(text)
-
-
-def _email_fallback(text_html: str) -> None:
-    to = env("EMAIL_RECIPIENT") or env("EMAIL_SENDER")
-    if not (to and mail.configured()):
-        print(text_html)
-        return
-    import re
-
-    plain = html.unescape(re.sub(r"<[^>]+>", "", text_html))
-    try:
-        mail.send(to, "[Job Hunter AI] Rapport", plain)
-    except Exception as exc:  # pragma: no cover
-        print(f"Notification impossible : {exc}\n{plain}")
+    _attachments.clear()
+    email(subject, text, files[:12])
