@@ -64,10 +64,11 @@ def jooble(queries: list[str], locations: list[str], max_days: int) -> list[Job]
     jobs = []
     for q in queries:
         for loc in locations:
-            r = requests.post(f"https://jooble.org/api/{key}", json={"keywords": q, "location": loc, "page": 1},
+            r = requests.post(f"https://jooble.org/api/{key}", json={"keywords": q, "location": loc, "page": "1"},
                               timeout=30, headers=UA)
             if not r.ok:
-                continue
+                print(f"  ⚠️ Jooble : HTTP {r.status_code}")
+                return jobs
             for res in r.json().get("jobs", []):
                 jobs.append(Job(
                     title=clean(res.get("title")), company=clean(res.get("company")),

@@ -38,6 +38,18 @@ def _recent(jobs: list[Job], hours: int = 24) -> list[Job]:
     return [j for j in jobs if j.found_at and datetime.fromisoformat(j.found_at) >= limit]
 
 
+def housekeeping(store: Store) -> None:
+    """Ne garde comme contact que de vraies adresses d'entreprise (jamais une alerte d'offres ou soi-même)."""
+    from .followup import ALERT_SENDERS, NO_REPLY
+
+    me = env("EMAIL_SENDER").lower()
+    for job in store.list():
+        email = (job.contact_email or "").lower()
+        if email and (email == me or NO_REPLY.search(email) or any(a in email.split("@")[-1] for a in ALERT_SENDERS)):
+            job.contact_email = ""
+            store.save(job, "contact_cleared")
+
+
 def digest(store: Store) -> str:
     jobs = store.list()
     s = stats(jobs)

@@ -56,6 +56,7 @@ def main(argv: list[str] | None = None) -> int:
             if store.paused():
                 print("⏸️ Agents en pause depuis le dashboard")
                 return 0
+            tracker.housekeeping(store)
             new = scout.run(store)
             if args.command == "run":
                 analyst.run(store, new)

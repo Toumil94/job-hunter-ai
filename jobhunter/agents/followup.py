@@ -22,27 +22,38 @@ from .applier import live
 TRACKED = [Status.APPLIED, Status.FOLLOWED_UP, Status.INTERVIEW, Status.READY, Status.NEEDS_YOU]
 ATS_SENDERS = ("greenhouse", "lever", "smartrecruiters", "workable", "workday", "successfactors", "personio",
                "recruitee", "teamtailor", "umantis", "abacus", "softgarden", "jobs.ch", "jobup", "myworkday")
+# Alertes et newsletters d'offres : jamais une réponse à une candidature
+ALERT_SENDERS = ("linkedin.", "indeed.", "adzuna.", "jooble.", "glassdoor.", "jobs.ch", "jobup.ch", "jobscout24",
+                 "monster.", "stepstone.", "xing.", "welcometothejungle", "talent.com", "careerjet", "jobrapido")
 NO_REPLY = re.compile(r"no-?reply|do-?not-?reply|notification|mailer|ne-pas-repondre", re.I)
 
 
 def match_job(m: mail.Mail, jobs: list[Job]) -> Job | None:
     """Associe un e-mail à une candidature : domaine, nom de l'entreprise ou intitulé du poste."""
-    haystack = f"{m.sender} {m.subject} {m.text[:3000]}".lower()
+    if any(a in m.sender_domain for a in ALERT_SENDERS):
+        return None
+    haystack = f"{m.subject} {m.text[:3000]}".lower()
+    ats_mail = any(a in m.sender_domain for a in ATS_SENDERS)
     best, best_score = None, 0
     for job in jobs:
+        if job.found_at and m.date.isoformat() < job.found_at:
+            continue  # e-mail antérieur à l'offre : sans rapport
         key = company_key(job.company)
+        token = key.split()[0] if key else ""
         score = 0
-        if key and key.split()[0] in m.sender_domain:
-            score += 3
+        if job.contact_email and job.contact_email.lower() == m.sender:
+            score += 5
+        if len(token) > 2 and token in m.sender_domain:
+            score += 4
         if key and key in haystack:
             score += 2
         if job.title.lower()[:40] in haystack:
             score += 2
-        if job.contact_email and job.contact_email.lower() == m.sender:
-            score += 4
-        if score > best_score:
+        # il faut l'expéditeur de l'entreprise, ou un ATS qui cite l'entreprise ET le poste
+        strong = score >= 4 or (ats_mail and score >= 4)
+        if strong and score > best_score:
             best, best_score = job, score
-    return best if best_score >= 2 else None
+    return best
 
 
 CLASSIFY = """E-mail reçu par un candidat :
@@ -132,8 +143,9 @@ def inbox(store: Store, hours: float = 26) -> int:
             continue
         kind = result.get("type", "other")
         job.last_contact_at = m.date.replace(microsecond=0).isoformat()
-        if not NO_REPLY.search(m.sender) and not any(a in m.sender_domain for a in ATS_SENDERS):
-            job.contact_email = m.sender  # un humain : c'est à lui qu'on relancera
+        if kind in ("ack", "interview", "info_request") and not NO_REPLY.search(m.sender) and \
+                not any(a in m.sender_domain for a in ATS_SENDERS):
+            job.contact_email = m.sender  # un humain de l'entreprise : c'est à lui qu'on relancera
         store.log(job.id, "email", {"type": kind, "from": m.sender, "subject": m.subject,
                                     "summary": result.get("summary", "")})
         label = notify.esc(job.label)

@@ -286,9 +286,17 @@ def apply(job: Job, store: Store) -> str:
                 else:
                     raise
     except Blocked as exc:
+        print(f"  ✋ transmis : {exc}")
         handoff(job, store, str(exc))
         return "needs_you"
     except Exception as exc:
+        import traceback
+
+        tb = traceback.format_exc()
+        # journal public d'Actions : type d'erreur et ligne de code seulement, jamais l'entreprise
+        where = [ln.strip() for ln in tb.splitlines() if ln.strip().startswith("File ") and "jobhunter" in ln][-2:]
+        print(f"  ⚠️ erreur technique : {type(exc).__name__} · {' | '.join(where)} · {str(exc)[:160]}")
+        job.analysis = {**job.analysis, "tech_retries": job.analysis.get("tech_retries", 0) + 1, "error": tb[-1500:]}
         job.notes = f"{type(exc).__name__}: {exc}"[:500]
         handoff(job, store, f"erreur technique ({type(exc).__name__})")
         return "error"
@@ -302,6 +310,10 @@ def run(store: Store, job_id: str | None = None) -> dict:
         jobs = [j for j in [store.get(job_id)] if j]
     else:
         jobs = sorted(store.list([Status.TO_APPLY.value]), key=lambda j: -(j.score or 0))
+        # une seconde chance pour les dossiers tombés sur une erreur technique
+        jobs += [j for j in store.list([Status.NEEDS_YOU.value])
+                 if j.notes.startswith(("Error", "Timeout", "Target", "Runtime", "Value", "Key", "Type", "Attribute"))
+                 and j.analysis.get("tech_retries", 0) < 2]
     counts: dict[str, int] = {}
     delay = settings()["apply"]["delay_between_seconds"]
     attempts = 0
