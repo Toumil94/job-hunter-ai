@@ -28,7 +28,7 @@ flowchart LR
 
 | Agent | Ce qu'il fait | Code |
 |---|---|---|
-| **1 · Scout** | Interroge chaque matin Adzuna, Jooble et les pages carrières Greenhouse, Lever et SmartRecruiters. Garde la zone Genève–Vaud, dédoublonne, enregistre les nouvelles offres. | [`agents/scout.py`](jobhunter/agents/scout.py) |
+| **1 · Scout** | Interroge chaque matin Adzuna, Jooble, les pages carrières Greenhouse, Lever et SmartRecruiters, et les alertes V.I.E de Business France reçues dans Gmail. Garde la zone Genève–Vaud, dédoublonne, enregistre les nouvelles offres. | [`agents/scout.py`](jobhunter/agents/scout.py) |
 | **2 · Analyste** | Écarte sans IA ce qui est hors cible (senior, 5+ ans, allemand exigé), puis fait noter le reste sur 100 par un LLM : compétences qui collent, manques, mots-clés ATS, angle à prendre. | [`agents/analyst.py`](jobhunter/agents/analyst.py) |
 | **3 · Tracker** | Tient la base de suivi (offre → postulé → relancé → entretien / refus) m'envoie le point du jour par e-mail et publie les chiffres pour le portfolio. | [`store.py`](jobhunter/store.py), [`agents/tracker.py`](jobhunter/agents/tracker.py) |
 | **4 · Rédacteur** | Construit un CV au format suisse, avec photo, réordonné et reformulé pour l'offre, et une lettre de motivation. En PDF texte, lisible par les ATS. | [`agents/writer.py`](jobhunter/agents/writer.py) |

@@ -81,23 +81,19 @@ def test_daytime_notes_wait_for_the_morning_digest(db):
     assert "Refus" in notify.take_backlog(db) and notify.take_backlog(db) == ""
 
 
-def test_vie_offers_in_switzerland_only(monkeypatch):
-    from jobhunter import sources
+def test_vie_links_come_from_business_france_alert_emails(monkeypatch):
+    from datetime import UTC, datetime
 
-    fake = {"result": [
-        {"id": 1, "missionTitle": "Data Analyst", "organizationName": "A", "countryName": "SUISSE", "cityName": "GENEVE",
-         "missionDescription": "Power BI", "missionDuration": 12},
-        {"id": 2, "missionTitle": "Commercial export", "organizationName": "B", "countryName": "SUISSE",
-         "cityName": "GENEVE", "missionDescription": "vente"},
-        {"id": 3, "missionTitle": "Data Engineer", "organizationName": "C", "countryName": "ALLEMAGNE"}]}
+    from jobhunter import mail, sources
 
-    class R:
-        ok, status_code = True, 200
-
-        def json(self):
-            return fake
-
-    monkeypatch.setattr(sources.requests, "post", lambda *a, **k: R())
-    jobs = sources.vie(["genev"])
-    assert [j.company for j in jobs] == ["A"] and jobs[0].source == "vie"
-    assert jobs[0].url.endswith("/offres/1") and not analyst.is_internship(jobs[0])
+    alert = mail.Mail(uid="9", sender="noreply@businessfrance.fr", sender_domain="businessfrance.fr",
+                      subject="Nouvelles offres V.I.E", date=datetime.now(UTC),
+                      text="Data Analyst H/F (https://mon-vie-via.businessfrance.fr/offres/235236)\n"
+                           "Contrôleur de gestion (https://mon-vie-via.businessfrance.fr/fr/offres/235300?utm=x)")
+    other = mail.Mail(uid="10", sender="news@shop.ch", sender_domain="shop.ch", subject="Promo",
+                      date=datetime.now(UTC), text="https://mon-vie-via.businessfrance.fr/offres/1")
+    monkeypatch.setattr(mail, "configured", lambda: True)
+    monkeypatch.setattr(mail, "fetch_recent", lambda **k: [alert, other])
+    links = sources.vie_links_from_alerts()
+    assert links == [("Data Analyst H/F", "https://mon-vie-via.businessfrance.fr/offres/235236"),
+                     ("Contrôleur de gestion", "https://mon-vie-via.businessfrance.fr/offres/235300")]

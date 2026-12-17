@@ -33,6 +33,14 @@ GitHub > dépôt **job-hunter-ai** > Settings > Secrets and variables > Actions 
 
 Les dossiers déjà prêts : bouton **Faire postuler** dans le suivi.
 
+## Offres V.I.E / V.I.A (Business France)
+
+Les agents n'ont pas d'accès direct à la base de Business France. Ils lisent tes **alertes e-mail** :
+
+1. Sur mon-vie-via.businessfrance.fr, connecte-toi et lance une recherche : pays **Suisse**, métiers data / informatique / gestion.
+2. Enregistre-la comme **alerte** (réception par e-mail).
+3. C'est tout : chaque matin, le Scout lit ces e-mails, ouvre les offres et les fait noter. Celles qui sont retenues arrivent dans « À finir toi-même » avec CV et lettre, car la candidature se fait depuis ton espace Business France.
+
 ## Facultatif
 
 - `GEMINI_API_KEY` (aistudio.google.com) : prend le relais quand le quota gratuit de Groq est atteint.

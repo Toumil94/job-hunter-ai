@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from ..config import settings
 from ..models import Job
-from ..sources import SOURCES, in_area
+from ..sources import SOURCES, in_area, vie_enrich, vie_links_from_alerts
 from ..store import Store
 
 
@@ -22,9 +22,10 @@ def run(store: Store) -> list[Job]:
         found += jobs
     if cfg.get("include_vie", True):
         try:
-            jobs = SOURCES["vie"](cfg["allowed_places"])
+            links = vie_links_from_alerts()
+            jobs = vie_enrich(links, cfg["allowed_places"])
         except Exception as exc:
-            print(f"  ⚠️ vie : {exc}")
+            print(f"  ⚠️ vie : {type(exc).__name__}")
             jobs = []
         counts["vie"] = len(jobs)
         found += jobs

@@ -19,6 +19,8 @@ search:
     - databricks
     - junior data
     - graduate data
+    - V.I.E
+    - volontariat international
     - ingénieur données
     - analyste BI
   locations: [Genève]          # + rayon de 70 km (Lausanne, Nyon, Vaud)
@@ -28,7 +30,8 @@ search:
                    carouge, lancy, meyrin, vernier, plan-les-ouates, eysins, prangins, vevey,
                    montreux, yverdon, pully, coppet, romandie, remote, télétravail, switzerland, suisse]
 
-  # V.I.E / V.I.A de Business France en Suisse (contrat de 6 à 24 mois réservé aux jeunes Français)
+  # V.I.E / V.I.A de Business France en Suisse (contrat de 6 à 24 mois réservé aux jeunes Français).
+  # Les offres arrivent par les alertes e-mail créées sur mon-vie-via.businessfrance.fr, lues dans Gmail.
   include_vie: true
 
   # Pages carrières officielles (API publiques, sans scraping).
