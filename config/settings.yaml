@@ -21,7 +21,7 @@ search:
     - graduate data
     - ingénieur données
     - analyste BI
-  locations: [Genève, Lausanne, Nyon]
+  locations: [Genève]          # + rayon de 70 km (Lausanne, Nyon, Vaud)
   max_days_old: 7
   # Zone acceptée (texte de la localisation de l'offre)
   allowed_places: [genev, genèv, geneva, lausann, nyon, vaud, gland, rolle, morges, renens,

@@ -8,6 +8,7 @@ from __future__ import annotations
 import html
 import os
 import re
+import time
 from collections.abc import Callable
 
 import requests
@@ -33,12 +34,15 @@ def adzuna(queries: list[str], locations: list[str], max_days: int) -> list[Job]
     if not (app_id and app_key):
         return []
     jobs = []
+    # Une seule recherche par mot-clé, centrée sur la première ville avec un rayon de 70 km
+    # (Genève → Lausanne, Nyon, Vaud) : 3 fois moins d'appels, sous les limites du niveau gratuit.
     for q in queries:
-        for loc in locations:
+        for loc in locations[:1]:
+            time.sleep(1)
             r = requests.get(
                 "https://api.adzuna.com/v1/api/jobs/ch/search/1",
-                params={"app_id": app_id, "app_key": app_key, "what": q, "where": loc,
-                        "results_per_page": 30, "max_days_old": max_days, "sort_by": "date",
+                params={"app_id": app_id, "app_key": app_key, "what": q, "where": loc, "distance": 70,
+                        "results_per_page": 50, "max_days_old": max_days, "sort_by": "date",
                         "content-type": "application/json"},
                 timeout=30, headers=UA,
             )
@@ -63,8 +67,10 @@ def jooble(queries: list[str], locations: list[str], max_days: int) -> list[Job]
         return []
     jobs = []
     for q in queries:
-        for loc in locations:
-            r = requests.post(f"https://jooble.org/api/{key}", json={"keywords": q, "location": loc, "page": "1"},
+        for loc in locations[:1]:
+            time.sleep(1.5)
+            r = requests.post(f"https://jooble.org/api/{key}",
+                              json={"keywords": q, "location": loc, "radius": "70", "page": "1"},
                               timeout=30, headers=UA)
             if not r.ok:
                 print(f"  ⚠️ Jooble : HTTP {r.status_code}")
