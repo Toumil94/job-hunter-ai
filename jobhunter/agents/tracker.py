@@ -1,0 +1,71 @@
+"""
+Agent 3 · Tracker : tient la base de suivi et te fait le point chaque jour.
+
+La base elle-même (Supabase ou SQLite) est mise à jour par chaque agent via store.save() ;
+le Tracker calcule l'entonnoir, les statistiques et envoie le récapitulatif quotidien.
+"""
+
+from __future__ import annotations
+
+from collections import Counter
+from datetime import UTC, datetime, timedelta
+
+from .. import notify
+from ..config import env, settings
+from ..models import STATUS_LABELS_FR, Job, Status
+from ..store import Store
+
+FUNNEL = [Status.TO_APPLY, Status.READY, Status.NEEDS_YOU, Status.APPLIED, Status.FOLLOWED_UP,
+          Status.INTERVIEW, Status.OFFER, Status.REJECTED, Status.GHOSTED]
+
+
+def stats(jobs: list[Job]) -> dict:
+    by_status = Counter(j.status for j in jobs)
+    sent = [j for j in jobs if j.applied_at]
+    answered = [j for j in sent if j.status in (Status.INTERVIEW.value, Status.OFFER.value, Status.REJECTED.value)]
+    return {
+        "total": len(jobs),
+        "by_status": dict(by_status),
+        "applied": len(sent),
+        "response_rate": round(100 * len(answered) / len(sent)) if sent else 0,
+        "interviews": by_status.get(Status.INTERVIEW.value, 0) + by_status.get(Status.OFFER.value, 0),
+        "by_source": dict(Counter(j.source for j in jobs)),
+    }
+
+
+def _recent(jobs: list[Job], hours: int = 24) -> list[Job]:
+    limit = datetime.now(UTC) - timedelta(hours=hours)
+    return [j for j in jobs if j.found_at and datetime.fromisoformat(j.found_at) >= limit]
+
+
+def digest(store: Store) -> str:
+    jobs = store.list()
+    s = stats(jobs)
+    new = _recent(jobs)
+    top = sorted([j for j in new if (j.score or 0) >= settings()["analysis"]["min_score_to_keep"]],
+                 key=lambda j: -(j.score or 0))[:6]
+    mode = "🟢 envoi réel" if settings()["apply"]["mode"] == "live" else "🧪 simulation"
+    lines = [f"<b>☀️ Job Hunter · point du jour</b> ({mode})",
+             f"🔎 {len(new)} nouvelles offres · 📨 {s['applied']} candidatures au total · "
+             f"💬 {s['response_rate']} % de réponses · 🎤 {s['interviews']} entretien(s)"]
+    if top:
+        lines.append("\n<b>Meilleures offres du jour</b>")
+        for j in top:
+            lines.append(f"• {j.score}/100 · <a href=\"{notify.esc(j.url)}\">{notify.esc(j.label)}</a> · "
+                         f"{STATUS_LABELS_FR[Status(j.status)]}")
+    waiting = [j for j in jobs if j.status == Status.NEEDS_YOU.value]
+    if waiting:
+        lines.append(f"\n✋ <b>{len(waiting)} à finir par toi</b>")
+        for j in waiting[:5]:
+            lines.append(f"• <a href=\"{notify.esc(j.apply_url or j.url)}\">{notify.esc(j.label)}</a> : "
+                         f"{notify.esc(j.notes[:80])}")
+    funnel = " → ".join(f"{STATUS_LABELS_FR[st]} {s['by_status'].get(st.value, 0)}" for st in FUNNEL
+                        if s["by_status"].get(st.value))
+    if funnel:
+        lines.append(f"\n📊 {funnel}")
+    if env("DASHBOARD_URL"):
+        lines.append(f"\n<a href=\"{notify.esc(env('DASHBOARD_URL'))}\">Ouvrir le dashboard</a>")
+    text = "\n".join(lines)
+    if settings()["notify"]["daily_digest"]:
+        notify.message(text)
+    return text

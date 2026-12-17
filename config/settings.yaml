@@ -1,72 +1,68 @@
 # =============================================================================
-# ⚙️ PARAMÈTRES SYSTÈME - Configure tes API keys et préférences
+# Réglages de l'équipe d'agents. Les secrets (clés, mots de passe) restent dans
+# les secrets GitHub ou dans .env, jamais ici.
 # =============================================================================
-# IMPORTANT: Ne commite JAMAIS ce fichier avec tes vraies clés !
-# Utilise le fichier .env à la place (voir .env.example)
 
-# --- APIs ---
-apis:
-  # IA : Groq gratuit si GROQ_API_KEY est défini (modèle via GROQ_MODEL, défaut openai/gpt-oss-120b),
-  # sinon Claude ci-dessous (payant, https://console.anthropic.com/)
-  anthropic:
-    model: "claude-sonnet-4-20250514"
-    max_tokens: 1500
-  
-  # Adzuna API (offres d'emploi - GRATUIT)
-  # Obtenir une clé: https://developer.adzuna.com/
-  adzuna:
-    base_url: "https://api.adzuna.com/v1/api/jobs"
-    # Pays à chercher
-    countries:
-      - "ch"  # Suisse
-      - "fr"  # France (frontalier)
-    results_per_page: 50
+search:
+  # Rôles visés : le Scout cherche chaque titre dans chaque ville.
+  queries:
+    - data analyst
+    - data engineer
+    - business analyst
+    - business intelligence
+    - BI developer
+    - power bi
+    - analytics engineer
+    - AI engineer
+    - machine learning engineer
+    - generative AI
+    - databricks
+    - junior data
+    - graduate data
+    - ingénieur données
+    - analyste BI
+  locations: [Genève, Lausanne, Nyon]
+  max_days_old: 7
+  # Zone acceptée (texte de la localisation de l'offre)
+  allowed_places: [genev, genèv, geneva, lausann, nyon, vaud, gland, rolle, morges, renens,
+                   carouge, lancy, meyrin, vernier, plan-les-ouates, eysins, prangins, vevey,
+                   montreux, yverdon, pully, coppet, romandie, remote, télétravail, switzerland, suisse]
 
-# --- Email (pour les rapports quotidiens) ---
-email:
-  # Utilise un "App Password" Gmail, pas ton vrai mot de passe
-  # Guide: https://support.google.com/accounts/answer/185833
-  smtp_server: "smtp.gmail.com"
-  smtp_port: 587
-  sender_email: "${EMAIL_SENDER}"
-  sender_password: "${EMAIL_APP_PASSWORD}"
-  recipient_email: "${EMAIL_RECIPIENT}"
+  # Pages carrières officielles (API publiques, sans scraping).
+  # Ajoute le « slug » de l'entreprise lu dans l'adresse de sa page carrières :
+  #   boards.greenhouse.io/<slug>   jobs.lever.co/<slug>   jobs.smartrecruiters.com/<slug>
+  company_boards:
+    greenhouse: []
+    lever: []
+    smartrecruiters: []
 
-# --- Planning ---
-schedule:
-  # Heures de scan (format 24h, UTC)
-  scan_times:
-    - "07:00"  # Scan du matin
-    - "18:00"  # Scan du soir
-  
-  # Jours de relance après candidature
-  followup_days:
-    first_followup: 7    # 1ère relance après 7 jours
-    second_followup: 14  # 2ème relance après 14 jours
-    final_followup: 21   # Dernière relance après 21 jours
+analysis:
+  # Filtre avant l'IA (économise le quota gratuit)
+  exclude_title_words: [senior, sr., lead, principal, head of, director, directeur, manager,
+                        architect, staff, vp, chief, cto, phd, doctorant, praktikum, werkstudent,
+                        apprenti, lehrling]
+  exclude_text_words: ["10+ years", "8+ years", "7+ years", "6+ years", "5+ years",
+                       "fließend deutsch", "deutsch muttersprache", "german mother tongue",
+                       "native german", "excellent german"]
+  min_score_to_apply: 75      # le Postulant n'agit qu'au-dessus de ce score
+  min_score_to_keep: 50       # en dessous, l'offre est archivée « hors cible »
+  max_offers_scored_per_run: 40
 
-# --- Tracker ---
-tracker:
-  # Fichier de suivi des candidatures
-  database_file: "data/applications.json"
-  
-  # Statuts possibles
-  statuses:
-    - "found"           # Offre trouvée
-    - "matched"         # Matchée par l'IA
-    - "applied"         # Candidature envoyée
-    - "followup_1"      # 1ère relance envoyée
-    - "followup_2"      # 2ème relance envoyée
-    - "response"        # Réponse reçue
-    - "interview"       # Entretien planifié
-    - "rejected"        # Refusé
-    - "offer"           # Offre reçue
+apply:
+  # dry_run : tout est préparé (CV, lettre, formulaire rempli + capture), rien n'est envoyé.
+  # live    : envoi réel. La variable GitHub APPLY_MODE écrase cette valeur.
+  mode: dry_run
+  max_per_day: 8
+  company_cooldown_days: 30   # jamais deux candidatures à la même entreprise en 30 jours
+  blacklist_companies: []     # ex. ["Entreprise X"]
+  delay_between_seconds: 40
+  # Sites qui demandent un compte : le Postulant crée le compte seulement si ATS_PASSWORD est défini.
+  allow_account_creation: true
 
-# --- Limites de sécurité ---
-safety:
-  # Nombre max de candidatures auto par jour
-  max_daily_applications: 10
-  # Délai entre chaque candidature (secondes)
-  delay_between_applications: 30
-  # Mode simulation (true = ne postule pas vraiment, juste un rapport)
-  dry_run: false  # 🟢 ACTIF — génère les lettres de motivation et suit les candidatures
+followup:
+  first_after_days: 7
+  second_after_days: 14
+  ghosted_after_days: 30
+
+notify:
+  daily_digest: true

@@ -1,0 +1,19 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Apply</title></head>
+<body><h1>Junior Data Analyst · Exemple Bank</h1>
+<form action="thanks.html" method="get">
+  <label for="fn">First Name *</label><input id="fn" name="first_name" required>
+  <label for="ln">Last Name *</label><input id="ln" name="last_name" required>
+  <label for="em">Email *</label><input id="em" type="email" name="email" required>
+  <label for="ph">Phone</label><input id="ph" type="tel" name="phone">
+  <label for="cv">Resume/CV *</label><input id="cv" type="file" name="resume" required>
+  <label for="cl">Cover Letter</label><input id="cl" type="file" name="cover">
+  <label for="li">LinkedIn Profile</label><input id="li" name="linkedin">
+  <label for="permit">Do you have a valid Swiss work permit? *</label>
+  <select id="permit" name="permit" required><option value="">Select…</option><option>Yes</option><option>No</option></select>
+  <fieldset><legend>Are you willing to work hybrid? *</legend>
+    <label><input type="radio" name="hybrid" value="y" required> Yes</label>
+    <label><input type="radio" name="hybrid" value="n"> No</label></fieldset>
+  <label><input type="checkbox" name="privacy" required> I agree to the privacy policy *</label>
+  <label><input type="checkbox" name="news"> Send me job alerts</label>
+  <button type="submit">Submit application</button>
+</form></body></html>

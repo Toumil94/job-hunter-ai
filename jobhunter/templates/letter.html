@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}">
+<head>
+<meta charset="utf-8">
+<title>{{ letter.subject }}</title>
+<style>
+  @page { size: A4; margin: 20mm 22mm 18mm 22mm; }
+  body { font-family: "Inter", "Helvetica Neue", "Liberation Sans", Arial, sans-serif; color: #1d2433;
+         font-size: 10.6pt; line-height: 1.55; margin: 0; }
+  .sender { font-size: 9.4pt; line-height: 1.45; }
+  .sender b { font-size: 12pt; }
+  .recipient { margin: 16mm 0 0 95mm; line-height: 1.45; }
+  .date { margin: 10mm 0 8mm 95mm; }
+  .subject { font-weight: 700; margin-bottom: 7mm; }
+  p { margin: 0 0 4mm; }
+  .signature { margin-top: 10mm; }
+  .accent { color: #b3261e; }
+</style>
+</head>
+<body>
+<div class="sender">
+  <b>{{ name }}</b><br>
+  {% if contact.address %}{{ contact.address }}<br>{{ contact.postal_code }} {{ contact.city }}<br>{% endif %}
+  {% if contact.phone %}{{ contact.phone }}<br>{% endif %}
+  {% if contact.email %}{{ contact.email }}<br>{% endif %}
+  <span class="accent">{{ p.identity.portfolio }}</span>
+</div>
+<div class="recipient">
+  {{ job.company }}<br>
+  {% if job.analysis.get("recruiter") %}{{ job.analysis.recruiter }}<br>{% endif %}
+  {{ job.location }}
+</div>
+<div class="date">{{ when }}</div>
+<div class="subject">{{ letter.subject }}</div>
+<p>{{ letter.greeting }}</p>
+{% for para in letter.paragraphs %}<p>{{ para }}</p>{% endfor %}
+<p>{{ letter.closing }}</p>
+<div class="signature">{{ name }}</div>
+</body>
+</html>

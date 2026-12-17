@@ -1,0 +1,91 @@
+# =============================================================================
+# L'équipe d'agents tourne seule, gratuitement, sur GitHub Actions (dépôt public).
+#   - chaque matin (≈ 6 h 40 à Genève) : cycle complet
+#   - toutes les 2 h en journée : lecture des réponses dans Gmail
+# Tout se pilote aussi à la main : onglet Actions > Job Hunter agents > Run workflow.
+# =============================================================================
+name: Job Hunter agents
+
+on:
+  schedule:
+    - cron: "37 5 * * *"        # cycle quotidien (heure UTC)
+    - cron: "15 7-19/2 * * *"   # boîte mail
+  workflow_dispatch:
+    inputs:
+      command:
+        description: "Commande"
+        type: choice
+        default: run
+        options: [run, scout, analyze, apply, inbox, followup, digest, check]
+
+concurrency:
+  group: job-hunter-agents
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  agents:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      APPLY_MODE: ${{ vars.APPLY_MODE }}
+      DASHBOARD_URL: ${{ vars.DASHBOARD_URL }}
+      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      ADZUNA_APP_ID: ${{ secrets.ADZUNA_APP_ID }}
+      ADZUNA_APP_KEY: ${{ secrets.ADZUNA_APP_KEY }}
+      JOOBLE_API_KEY: ${{ secrets.JOOBLE_API_KEY }}
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+      EMAIL_SENDER: ${{ secrets.EMAIL_SENDER }}
+      EMAIL_APP_PASSWORD: ${{ secrets.EMAIL_APP_PASSWORD }}
+      EMAIL_RECIPIENT: ${{ secrets.EMAIL_RECIPIENT }}
+      CANDIDATE_EMAIL: ${{ secrets.CANDIDATE_EMAIL }}
+      CANDIDATE_PHONE: ${{ secrets.CANDIDATE_PHONE }}
+      CANDIDATE_ADDRESS: ${{ secrets.CANDIDATE_ADDRESS }}
+      CANDIDATE_POSTAL_CODE: ${{ secrets.CANDIDATE_POSTAL_CODE }}
+      CANDIDATE_CITY: ${{ secrets.CANDIDATE_CITY }}
+      CANDIDATE_PHOTO_B64: ${{ secrets.CANDIDATE_PHOTO_B64 }}
+      ATS_PASSWORD: ${{ secrets.ATS_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Choisir la commande
+        id: cmd
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "name=${{ inputs.command }}" >> "$GITHUB_OUTPUT"
+          elif [ "${{ github.event.schedule }}" = "15 7-19/2 * * *" ]; then
+            echo "name=inbox" >> "$GITHUB_OUTPUT"
+          else
+            echo "name=run" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Installer
+        run: |
+          pip install -r requirements.txt
+          case "${{ steps.cmd.outputs.name }}" in
+            run|apply) python -m playwright install --with-deps chromium ;;
+          esac
+
+      # Sans Supabase, la base SQLite reste dans le cache privé d'Actions (jamais publiée)
+      - name: Restaurer la base locale
+        if: env.SUPABASE_URL == ''
+        uses: actions/cache@v4
+        with:
+          path: data
+          key: jobhunter-db-${{ github.run_id }}
+          restore-keys: jobhunter-db-
+
+      - name: Lancer les agents (${{ steps.cmd.outputs.name }})
+        run: python -m jobhunter ${{ steps.cmd.outputs.name }}

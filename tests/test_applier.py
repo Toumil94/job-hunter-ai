@@ -1,0 +1,78 @@
+import pytest
+
+from jobhunter.agents import applier
+from jobhunter.agents.applier import form
+from jobhunter.models import Job, Status
+
+from .conftest import needs_browser
+
+
+def answers(prompt, **kw):
+    out = {}
+    for line in prompt.splitlines():
+        if line.startswith("- id="):
+            fid = line.split()[1][3:]
+            if "permit" in line:
+                out[fid] = "Yes"
+            elif "hybrid" in line:
+                out[fid] = "Yes"
+            elif "privacy" in line:
+                out[fid] = "yes"
+            else:
+                out[fid] = "no"
+    return out
+
+
+@pytest.fixture
+def ready_job(db, site, monkeypatch):
+    monkeypatch.setattr(form.llm, "available", lambda: True)
+    monkeypatch.setattr(form.llm, "complete_json", lambda p, **k: answers(p))
+    monkeypatch.setenv("CANDIDATE_PHONE", "+41 00 000 00 00")
+    monkeypatch.setenv("CANDIDATE_EMAIL", "candidat@example.com")
+    sent = []
+    monkeypatch.setattr(applier.notify, "photo", lambda *a, **k: sent.append("photo"))
+    monkeypatch.setattr(applier.notify, "message", lambda *a, **k: sent.append("msg"))
+    monkeypatch.setattr(applier.notify, "document", lambda *a, **k: sent.append("doc"))
+    job = Job(title="Junior Data Analyst", company="Exemple Bank", url=f"{site}/offer.html", score=88,
+              language="en", status=Status.TO_APPLY.value, analysis={"matched_skills": ["Power BI", "SQL"]})
+    db.save(job)
+    return job, sent
+
+
+@needs_browser
+def test_dry_run_fills_without_sending(db, ready_job):
+    job, sent = ready_job
+    assert applier.apply(job, db) == Status.READY.value
+    assert job.apply_url.endswith("/form.html")           # a suivi « Apply » depuis l'annonce
+    assert "photo" in sent and job.analysis["screenshot"]
+
+
+@needs_browser
+def test_live_submits(db, ready_job, monkeypatch):
+    monkeypatch.setenv("APPLY_MODE", "live")
+    from jobhunter import config
+
+    config.settings.cache_clear()
+    job, _ = ready_job
+    assert applier.apply(job, db) == Status.APPLIED.value
+    assert db.get(job.id).applied_at
+
+
+@needs_browser
+def test_captcha_hands_over(db, ready_job, site):
+    job, sent = ready_job
+    job.url = f"{site}/captcha.html"
+    assert applier.apply(job, db) == "needs_you"
+    assert "CAPTCHA" in db.get(job.id).notes
+    assert sent.count("doc") == 2                       # CV + lettre envoyés sur le téléphone
+
+
+def test_guards(db, ready_job, monkeypatch):
+    job, _ = ready_job
+    db.set_setting("paused", "true")
+    assert "pause" in applier.guard(job, db)
+    db.set_setting("paused", "false")
+    other = Job(title="BI Analyst", company="Exemple Bank", applied_at="2099-01-01T00:00:00+00:00",
+                status=Status.APPLIED.value)
+    db.save(other)
+    assert "déjà postulé" in applier.guard(job, db)

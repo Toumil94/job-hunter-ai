@@ -1,275 +1,204 @@
 # =============================================================================
-# 🎯 PROFIL DE LYES TOUMI — Généré depuis ses CV FR & EN
+# Profil maître : la seule source de vérité pour le CV et les lettres.
+# Le Rédacteur ne peut utiliser QUE ce qui est écrit ici. Rien n'est inventé.
+# Les coordonnées privées (téléphone, adresse, e-mail, photo) viennent des
+# secrets GitHub, jamais de ce fichier public.
 # =============================================================================
 
-personal:
-  name: "Lyes"
-  full_name: "Lyes Toumi"
-  location: "Genève, Suisse"
-  target_location: "Genève / Lausanne / Suisse Romande"
-  search_radius_km: 50
-  availability: "Immédiate"
-  work_permit: "Permis B (résident à Genève)"
-  linkedin: "https://www.linkedin.com/in/lyes-toumi/"
-  portfolio: "https://toumilyes.netlify.app"
-  languages:
-    - language: "Français"
-      level: "Natif"
-    - language: "Anglais"
-      level: "C1 (TOEIC certifié)"
-    - language: "Espagnol"
-      level: "B1 Intermédiaire"
+identity:
+  first_name: "Lyes"
+  last_name: "Toumi"
+  headline:
+    fr: "Ingénieur data | BI, data engineering et IA"
+    en: "Data engineer | BI, data engineering and AI"
+  status:
+    fr: ["Permis de séjour B", "Nationalité française", "Permis de conduire", "Disponible tout de suite"]
+    en: ["Swiss B residence permit", "French citizen", "Driving licence", "Available now"]
+  city: "Genève"
+  linkedin: "linkedin.com/in/lyes-toumi"
+  github: "github.com/Toumil94"
+  portfolio: "toumilyes.netlify.app"
 
-professional:
-  title: "Data & AI Engineer | BI Analyst"
-  tagline: "De la donnée brute à l'IA en production — je conçois, je construis, je livre."
-  experience_years: 3
-  current_company: "EssilorLuxottica"
-  company_context: "Groupe international – 190 000 collaborateurs"
-  work_period: "Oct. 2022 – Oct. 2025"
-  work_locations: "Créteil (Paris) & Bangkok"
+summary:
+  fr: >-
+    Diplômé ingénieur du CESI en 2025, j'ai fait trois ans d'alternance dans l'équipe data
+    d'EssilorLuxottica, entre Créteil et Bangkok. J'y ai surtout construit des tableaux de bord
+    pour les équipes ventes, stocks et supply chain, préparé des données sur Databricks et
+    développé un chatbot interne basé sur le RAG. Installé à Genève, je cherche un poste en BI,
+    data analyse ou data engineering.
+  en: >-
+    I graduated as an engineer from CESI in 2025, after a three-year apprenticeship in the data
+    team at EssilorLuxottica, between Paris and Bangkok. Most of my work there was building
+    dashboards for the sales, inventory and supply chain teams, preparing data on Databricks and
+    building an internal RAG chatbot. Now based in Geneva, I'm looking for a role in BI, data
+    analysis or data engineering.
 
-  education:
-    - degree: "Diplôme d'Ingénieur en Informatique, spécialité Data & IA"
-      school: "CESI École d'Ingénieurs – Lyon"
-      level: "Bac+5 – Titre habilité CTI (équivalent Master)"
-      years: "2021 – 2025"
-    - degree: "Licence 1 Mathématiques"
-      school: "Université Côte d'Azur Valrose – Nice"
-      years: "2019 – 2020"
+experience:
+  - id: essilor
+    company: "EssilorLuxottica"
+    period: { fr: "oct. 2022 – oct. 2025", en: "Oct. 2022 – Oct. 2025" }
+    place: { fr: "Créteil (France) et Bangkok", en: "Créteil (France) and Bangkok" }
+    role: { fr: "Alternant data : BI, data engineering, puis IA", en: "Data apprentice: BI, data engineering, then AI" }
+    core: true
+    bullets:
+      - id: dashboards
+        tags: [Power BI, SAP BusinessObjects, Qlik, KPI, Data visualisation, BI]
+        fr: "30 à 40 tableaux de bord créés ou repris sur Power BI, SAP BusinessObjects et Qlik (ventes, stocks, supply chain), utilisés par des équipes en Europe, aux États-Unis et en Asie."
+        en: "Built or took over 30 to 40 dashboards on Power BI, SAP BusinessObjects and Qlik (sales, inventory, supply chain), used by teams in Europe, the US and Asia."
+      - id: universes
+        tags: [SAP BusinessObjects, Data warehouse, Modèle en étoile, BI]
+        fr: "Construction des univers SAP BO qui servent de base aux rapports du groupe."
+        en: "Built the SAP BO universes that the group's reports are based on."
+      - id: databricks
+        tags: [Databricks, Azure, SQL, PySpark, Azure Data Factory, ETL / ELT, Data engineering]
+        fr: "Administration de la plateforme Databricks sur Azure et préparation des données ERP, ventes et stocks en SQL et PySpark, avec Azure Data Factory."
+        en: "Administered the Databricks platform on Azure and prepared ERP, sales and inventory data in SQL and PySpark, with Azure Data Factory."
+      - id: migration
+        tags: [Qlik, SAP BusinessObjects, Business analysis, Formation, Gestion du changement]
+        fr: "Participation à la migration des rapports de Qlik vers SAP BusinessObjects, avec les tests et la formation des utilisateurs, en français et en anglais."
+        en: "Took part in moving reports from Qlik to SAP BusinessObjects, including testing and training users in French and English."
+      - id: access
+        tags: [Power BI, Gouvernance, Data quality]
+        fr: "Mise en place d'un tableau de bord pour suivre les accès et les habilitations des utilisateurs."
+        en: "Set up a dashboard to track user access and permissions."
+      - id: rag
+        tags: [RAG, LangChain, LLM, Python, IA générative, Agents IA]
+        fr: "Chatbot interne (RAG avec LangChain) pour chercher dans la documentation de l'équipe support : environ 30 % de temps gagné sur les recherches. J'ai comparé plusieurs LLM avant de choisir le modèle."
+        en: "Internal chatbot (RAG with LangChain) to search the support team's documentation: about 30% less time spent searching. I compared several LLMs before picking the model."
+  - id: helvetic
+    company: "Helvetic Exchange (via BNC)"
+    period: { fr: "depuis 2026", en: "since 2026" }
+    place: { fr: "Aéroport de Genève", en: "Geneva Airport" }
+    role: { fr: "Agent de change et détaxe", en: "Currency exchange and tax-free agent" }
+    bullets:
+      - id: exchange
+        tags: [Relation client, Rigueur]
+        fr: "Change de devises et remboursement de la TVA aux voyageurs, en français et en anglais. Tenue de la caisse et contrôle en fin de service."
+        en: "Currency exchange and VAT refunds for travellers, in French and English. Running the till and checking it at the end of each shift."
+  - id: airloop
+    company: "Airloop La Plage"
+    period: { fr: "juin – oct. 2026", en: "June – Oct. 2026" }
+    place: { fr: "Genève", en: "Geneva" }
+    role: { fr: "Chef de rang", en: "Head waiter" }
+    bullets:
+      - id: service
+        tags: [Relation client]
+        fr: "Service en salle, caisse et accueil des clients pendant la saison d'été."
+        en: "Table service, till and welcoming guests during the summer season."
+  - id: planzer
+    company: "Planzer"
+    period: { fr: "2026 – oct. 2026", en: "2026 – Oct. 2026" }
+    place: { fr: "Genève", en: "Geneva" }
+    role: { fr: "Logistique", en: "Logistics" }
+    bullets:
+      - id: warehouse
+        tags: [Supply chain, Logistique]
+        fr: "Travail en entrepôt sur la gestion des flux de marchandises."
+        en: "Warehouse work on goods flow management."
 
-  certifications:
-    - "Azure Data Fundamentals (DP-900)"
-    - "Databricks Lakehouse Fundamentals"
-    - "Generative AI Fundamentals – Databricks"
-    - "AI Agent Fundamentals – Databricks"
-    - "Databricks Data Engineer Associate (en cours)"
-    - "TOEIC – Niveau C1"
-    - "Cisco CCNA"
+projects:
+  - name: { fr: "Job Hunter (agents IA)", en: "Job Hunter (AI agents)" }
+    link: "github.com/Toumil94/job-hunter-ai"
+    tags: [Python, Agents IA, LLM, GitHub Actions (CI/CD), API REST, Playwright]
+    fr: "Équipe d'agents Python qui trouve, évalue et suit les offres data en Suisse, avec un tableau de bord de suivi."
+    en: "Team of Python agents that finds, scores and tracks data job offers in Switzerland, with a tracking dashboard."
+  - name: { fr: "Ponctualité des CFF", en: "Swiss rail punctuality" }
+    link: "cff-ponctualite.netlify.app"
+    tags: [dbt, Python, SQL, Data engineering, Data visualisation]
+    fr: "Pipeline qui récupère chaque jour les retards des trains, les transforme avec dbt et les affiche sur un tableau de bord."
+    en: "Pipeline that collects train delays every day, transforms them with dbt and shows them on a dashboard."
+  - name: { fr: "Tourisme hôtelier en Suisse", en: "Swiss hotel tourism" }
+    link: "github.com/Toumil94/analyse-bi-suisse"
+    tags: [Power BI, DAX, Modèle en étoile, BI]
+    fr: "Rapport Power BI sur les nuitées hôtelières, à partir des statistiques de l'OFS : modèle en étoile et mesures DAX."
+    en: "Power BI report on hotel overnight stays from Swiss federal statistics: star schema and DAX measures."
+  - name: { fr: "Exportations de montres suisses", en: "Swiss watch exports" }
+    link: "Tableau Public · toumi.lyes"
+    tags: [Tableau, Data visualisation]
+    fr: "Tableaux de bord Tableau sur les données douanières officielles depuis 2012."
+    en: "Tableau dashboards on official customs data since 2012."
+  - name: { fr: "Assistant nouveaux arrivants en Suisse", en: "Assistant for newcomers to Switzerland" }
+    link: "assistant-suisse.netlify.app"
+    tags: [RAG, LLM, IA générative, Python]
+    fr: "Chatbot RAG qui répond aux questions pratiques (permis, assurance, logement) en citant les sources officielles."
+    en: "RAG chatbot that answers practical questions (permits, insurance, housing) and cites official sources."
 
-  skills:
-    ai_llm:
-      - "RAG"
-      - "LangChain"
-      - "OpenAI API"
-      - "Anthropic API"
-      - "Prompt Engineering"
-      - "Embeddings"
-      - "Vector DB"
-      - "Agents IA"
-    data_engineering:
-      - "Python"
-      - "SQL"
-      - "PySpark"
-      - "ETL/ELT"
-      - "Modélisation dimensionnelle"
-      - "Data Quality"
-      - "CI/CD"
-      - "Git"
-    cloud_platforms:
-      - "Databricks"
-      - "Microsoft Azure"
-      - "Azure Data Factory"
-      - "Delta Lake"
-      - "Docker"
-    bi_analytics:
-      - "Power BI (DAX)"
-      - "SAP BusinessObjects"
-      - "Qlik"
-      - "Excel avancé"
-      - "KPI Design"
-      - "Dashboards"
-    business_analysis:
-      - "Requirements Gathering"
-      - "Functional Specs"
-      - "Stakeholder Management"
-      - "Change Management"
-      - "Process Mapping"
-    agentic_tools:
-      - "Claude Code"
-      - "Cursor"
-      - "Copilot Studio"
-      - "ChatGPT"
-      - "AI Workflow Automation"
+# Liste blanche : le CV adapté ne peut afficher que ces compétences.
+skills:
+  - group: { fr: "Tableaux de bord et BI", en: "Dashboards and BI" }
+    items: [Power BI, DAX, Tableau, SAP BusinessObjects, Qlik, Excel, KPI, Data visualisation]
+  - group: { fr: "Préparation des données", en: "Data preparation" }
+    items: [SQL, Python, PySpark, dbt, Talend, ETL / ELT]
+  - group: { fr: "Plateformes cloud et data", en: "Cloud and data platforms" }
+    items: [Azure, Azure Data Factory, Databricks, Delta Lake, Snowflake]
+  - group: { fr: "Modélisation et analyse", en: "Data modelling and analysis" }
+    items: [Modèle en étoile, Data warehouse, Data quality, Dataiku]
+  - group: { fr: "IA générative", en: "Generative AI" }
+    items: [RAG, LangChain, LLM, Agents IA, API OpenAI et Anthropic]
+  - group: { fr: "Travail en équipe projet", en: "Teamwork on projects" }
+    items: [Git, GitHub Actions (CI/CD), API REST, Postman, Jira, Confluence, Agile / Scrum]
 
-  # Réalisations clés avec chiffres (utilisées pour les lettres de motivation)
-  key_achievements:
-    - title: "Chatbot RAG en production"
-      description: "Conçu et déployé un chatbot interne basé sur une architecture RAG (LangChain, embeddings, vector DB), réduisant de 30% le temps de recherche d'information"
-      impact: "-30% temps de recherche"
-      skills_used: ["RAG", "LangChain", "Embeddings", "Vector DB", "Python"]
-    - title: "Benchmarking et optimisation LLM"
-      description: "Intégré et benchmarké plusieurs modèles LLM, avec optimisation itérative des stratégies de prompt engineering et de récupération"
-      skills_used: ["LLM", "Prompt Engineering", "OpenAI API", "Anthropic API"]
-    - title: "Pipelines IA end-to-end"
-      description: "Conçu les pipelines IA complets (ingestion, nettoyage, chunking, indexation vectorielle) exploitant les sources documentaires internes"
-      skills_used: ["Python", "ETL", "Data Quality", "Vector DB"]
-    - title: "Migration BI Europe"
-      description: "Piloté la migration BI de Qlik vers SAP BusinessObjects pour les équipes métiers Europe : recueil des besoins, spécifications fonctionnelles, coordination technique"
-      skills_used: ["SAP BO", "Qlik", "Change Management", "Stakeholder Management"]
-    - title: "KPI métiers internationaux"
-      description: "Défini et formalisé les KPI métiers (stocks, ventes, supply chain) en collaboration avec le management Europe, US et Asie"
-      skills_used: ["KPI Design", "Power BI", "Business Analysis"]
-    - title: "Plateforme Databricks internationale"
-      description: "Déployé et administré la plateforme Databricks (Azure), traitant des données multi-sources à l'échelle internationale pour 3 régions"
-      skills_used: ["Databricks", "Azure", "PySpark", "Delta Lake"]
-    - title: "Pipelines ETL automatisés"
-      description: "Automatisé des pipelines ETL en Python, SQL et PySpark, garantissant la fiabilité et la performance des flux de données"
-      skills_used: ["Python", "SQL", "PySpark", "ETL/ELT", "CI/CD"]
-    - title: "Dashboards décisionnels multi-continents"
-      description: "Conçu et déployé des tableaux de bord décisionnels (Power BI, SAP BO) pour le suivi des KPI métiers sur 3 continents"
-      skills_used: ["Power BI", "SAP BO", "DAX", "KPI Design"]
-    - title: "Data Quality & documentation"
-      description: "Mis en place les contrôles qualité des données et la documentation technique des pipelines, facilitant la maintenance et l'onboarding"
-      skills_used: ["Data Quality", "Documentation", "CI/CD"]
-    - title: "Automatisation des reportings"
-      description: "Automatisé les reportings récurrents et défini les règles de data quality en amont, réduisant les anomalies dans les livrables décisionnels"
-      skills_used: ["Python", "Power BI", "SAP BO", "Data Quality"]
+# Nom anglais des compétences quand il diffère
+skill_names_en:
+  Modèle en étoile: Star schema
+  Agents IA: AI agents
+  API OpenAI et Anthropic: OpenAI and Anthropic APIs
+  KPI: KPIs
+  Data visualisation: Data visualisation
+  LLM: LLMs
+  API REST: REST APIs
 
-  # Les 4 rôles tenus chez EssilorLuxottica
-  roles:
-    - title: "Ingénieur IA Générative (LLM & RAG)"
-      focus: "Conception et déploiement de solutions IA en production"
-    - title: "Business Analyst BI"
-      focus: "Migration BI, conduite du changement, coordination internationale"
-    - title: "Data Engineer"
-      focus: "Pipelines ETL, plateforme Databricks, modélisation de données"
-    - title: "Data Analyst"
-      focus: "Dashboards décisionnels, analyses ad hoc, data quality"
+# Synonymes acceptés pour reconnaître une compétence dans une offre (ATS).
+skill_aliases:
+  Power BI: [powerbi, power-bi]
+  PySpark: [spark, apache spark]
+  SAP BusinessObjects: [sap bo, business objects, businessobjects, sap bi]
+  ETL / ELT: [etl, elt]
+  Azure: [microsoft azure]
+  Modèle en étoile: [star schema, schéma en étoile, dimensional modeling, modélisation dimensionnelle]
+  Data warehouse: [entrepôt de données, dwh, datawarehouse]
+  Data quality: [qualité des données, data governance]
+  LLM: [large language model, genai, generative ai, ia générative]
+  Agents IA: [ai agents, agentic ai, agents]
+  API OpenAI et Anthropic: [openai, anthropic, claude, gpt]
+  GitHub Actions (CI/CD): [ci/cd, cicd, github actions]
+  API REST: [rest api, rest]
+  Agile / Scrum: [agile, scrum]
+  KPI: [kpis, indicateurs]
+  Data visualisation: [data visualization, dataviz]
 
-  references:
-    - name: "Mohamed Akram Djouahra"
-      role: "Data Engineer – EssilorLuxottica"
-    - name: "Thomas Delon"
-      role: "Project Manager – EssilorLuxottica"
-    - name: "Amine Chabbi"
-      role: "Chef de projet – EssilorLuxottica"
+languages:
+  fr: ["Français, langue maternelle", "Anglais, courant (TOEIC 840)", "Espagnol, notions"]
+  en: ["French, native", "English, fluent (TOEIC 840)", "Spanish, basic"]
 
-# =============================================================================
-# 🔍 CRITÈRES DE RECHERCHE
-# =============================================================================
+education:
+  - fr: "Diplôme d'ingénieur en informatique, spécialité data et IA · CESI École d'Ingénieurs, Lyon · 2021 – 2025 · titre reconnu par la CTI (Bac+5)"
+    en: "Engineering degree in computer science, data and AI · CESI School of Engineering, Lyon · 2021 – 2025 · CTI-accredited (Master's level)"
+  - fr: "Licence de mathématiques, 1re année · Université Côte d'Azur, Nice · 2019 – 2020"
+    en: "Bachelor in mathematics, first year · Université Côte d'Azur, Nice · 2019 – 2020"
 
-job_search:
-  # Titres de postes recherchés (FR + EN pour couvrir les deux marchés)
-  target_titles:
-    # English titles (main results on Adzuna + SwissDevJobs)
-    - "AI Engineer"
-    - "Data Engineer"
-    - "Machine Learning Engineer"
-    - "Data Scientist"
-    - "MLOps Engineer"
-    - "GenAI Engineer"
-    - "BI Engineer"
-    - "Business Intelligence Analyst"
-    - "Data Analyst"
-    - "Analytics Engineer"
-    - "Data Integration Engineer"
-    - "NLP Engineer"
-    - "Junior Data Engineer"
-    - "Junior AI Engineer"
-    - "Data Consultant"
+certifications:
+  - "Azure Data Fundamentals (DP-900)"
+  - "Databricks Lakehouse Fundamentals"
+  - "Databricks Generative AI Fundamentals"
+  - "Databricks AI Agent Fundamentals"
+  - "Cisco CCNA"
 
-  # Mots-clés bonus (augmentent le score de matching)
-  preferred_keywords:
-    - "RAG"
-    - "LLM"
-    - "LangChain"
-    - "GenAI"
-    - "Generative AI"
-    - "NLP"
-    - "Python"
-    - "Databricks"
-    - "Azure"
-    - "MLOps"
-    - "Vector Database"
-    - "Embeddings"
-    - "Prompt Engineering"
-    - "PySpark"
-    - "ETL"
-    - "Power BI"
-    - "Data Pipeline"
-    - "AI Agents"
-    - "Docker"
-    - "Delta Lake"
-    - "SAP BusinessObjects"
+interests:
+  fr: "Coach de basketball, voyages, création de vidéos"
+  en: "Basketball coach, travel, video creation"
 
-  # Mots-clés à éviter
-  exclude_keywords:
-    - "Senior Staff"
-    - "Principal"
-    - "Director"
-    - "10+ years"
-    - "8+ years"
-    - "7+ years"
-    - "Head of"
-    - "VP"
-    - "Lead Architect"
-    - "CTO"
-    - "PhD required"
+references:
+  - { name: "Mohamed Akram Djouahra", role: { fr: "Data Engineer, EssilorLuxottica", en: "Data Engineer, EssilorLuxottica" } }
+  - { name: "Thomas Delon", role: { fr: "Chef de projet, EssilorLuxottica", en: "Project Manager, EssilorLuxottica" } }
+  - { name: "Amine Chabbi", role: { fr: "Project Lead, EssilorLuxottica", en: "Project Lead, EssilorLuxottica" } }
 
-  # Localisations acceptées (Genève / Vaud prioritaire)
-  locations:
-    - "Geneva"
-    - "Genève"
-    - "Lausanne"
-    - "Nyon"
-    - "Vaud"
-    - "Suisse Romande"
-    - "Remote"
-    - "Télétravail"
-    - "Hybrid"
-    - "Annemasse"
-
-  # Niveau d'expérience accepté
-  experience_levels:
-    - "junior"
-    - "mid"
-    - "mid-level"
-    - "entry"
-    - "0-3 years"
-    - "1-5 years"
-    - "2-4 years"
-    - "2-5 years"
-    - "3-5 years"
-
-  # Score minimum de matching (0-100) pour postuler automatiquement
-  min_match_score: 65
-
-  # Score minimum pour être inclus dans le rapport (même sans candidature auto)
-  min_report_score: 40
-
-# =============================================================================
-# 📄 TEMPLATES
-# =============================================================================
-
-templates:
-  # Pitch FR
-  elevator_pitch_fr: |
-    Data & AI Engineer avec 3 ans d'expérience chez EssilorLuxottica (190 000 collaborateurs),
-    spécialisé dans le développement de systèmes RAG en production (-30% temps de recherche),
-    le benchmarking et l'optimisation de LLMs, et le déploiement de pipelines data à l'échelle
-    internationale (3 régions). Certifié Azure et Databricks, j'ai également piloté une migration
-    BI complète pour les équipes métiers Europe. Disponible immédiatement en Suisse Romande
-    (frontalier, éligible permis G).
-
-  # Pitch EN
-  elevator_pitch_en: |
-    Data & AI Engineer with 3 years of experience at EssilorLuxottica (190,000 employees),
-    specialized in production RAG systems (30% reduction in search time), LLM benchmarking
-    and optimization, and international-scale data pipelines across 3 regions. Azure and
-    Databricks certified, I also led an end-to-end BI migration for European business teams.
-    Available immediately in Western Switzerland (cross-border, eligible for G permit).
-
-  # Phrase d'accroche LinkedIn FR
-  linkedin_hook_fr: |
-    Bonjour {hiring_manager}, je suis Data & AI Engineer avec 3 ans d'expérience chez
-    EssilorLuxottica, spécialisé en RAG et LLMs. Votre offre de {job_title} chez {company}
-    correspond parfaitement à mon profil. J'ai notamment déployé un chatbot RAG en production
-    ayant réduit de 30% le temps de recherche. J'aimerais échanger avec vous à ce sujet.
-
-  # Phrase d'accroche LinkedIn EN
-  linkedin_hook_en: |
-    Hi {hiring_manager}, I'm a Data & AI Engineer with 3 years at EssilorLuxottica,
-    specialized in RAG and LLMs. Your {job_title} role at {company} is a strong match
-    for my profile — I deployed a production RAG chatbot that cut search time by 30%.
-    I'd love to connect and discuss further.
+# Réponses types pour les formulaires de candidature.
+form_answers:
+  work_permit: "Permis B (Genève) / Swiss B permit"
+  notice_period: "Disponible immédiatement / Available immediately"
+  salary_expectation_chf: "85000"
+  years_experience: "3"
+  willing_to_relocate: "Non, basé à Genève / No, based in Geneva"
+  remote_preference: "Hybride / Hybrid"
+  how_did_you_hear: "Annonce en ligne / Online job ad"

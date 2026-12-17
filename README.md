@@ -1,74 +1,92 @@
 # Job Hunter AI
 
-Un assistant qui automatise la partie répétitive de ma recherche d'emploi : chaque matin, il collecte les offres Data et IA en Suisse romande, les fait évaluer par un LLM au regard de mon profil, prépare une lettre de motivation pour les meilleures, et m'envoie un rapport par e-mail. Les décisions restent humaines : je relis et je postule moi-même.
+Une équipe de six agents qui fait la partie répétitive de ma recherche d'emploi en Suisse romande : trouver les offres, les trier, adapter le CV et la lettre, postuler, suivre les réponses et relancer. Tout tourne seul chaque matin sur GitHub Actions, gratuitement, et je suis le résultat sur mon téléphone.
 
-> *EN : A personal job-search assistant. Every morning it collects Data/AI job offers in Western Switzerland, scores them against my profile with an LLM (free Groq tier), drafts tailored cover letters for the best matches and emails me a report. A human reviews and applies.*
+> *EN: A team of six Python agents that runs my job search every day: it collects data/BI/AI offers in Western Switzerland, scores them with a free LLM, tailors an ATS-friendly CV and cover letter without inventing anything, fills in the application form (reading verification codes from Gmail when needed), tracks every application in Supabase and follows up. Free stack, runs on GitHub Actions.*
 
-## Pourquoi ce projet
+![Dashboard](docs/img/dashboard.png)
 
-Après neuf mois de recherche, je passais plus de temps à trier des offres qu'à préparer de bonnes candidatures. J'ai automatisé le tri pour me concentrer sur ce qui compte : les offres où mon profil colle vraiment.
+## Pourquoi
 
-## Fonctionnement
+Postuler correctement prend 30 à 45 minutes par offre : relire l'annonce, adapter le CV, écrire une lettre, remplir un formulaire qui redemande tout ce qui est déjà dans le CV. Avec un travail à côté, je n'avais plus ce temps. La v1 de ce projet triait les offres ; la v2 va jusqu'à l'envoi.
+
+## L'équipe
 
 ```mermaid
 flowchart LR
-    A[Adzuna API] --> C[Collecte et<br/>dédoublonnage]
-    B[Jooble API] --> C
-    C --> D[Score IA 0-100<br/>LLM]
-    D -->|score élevé| E[Lettre de motivation<br/>personnalisée]
-    D --> F[(Suivi des candidatures)]
-    E --> G[Rapport e-mail<br/>quotidien]
-    F --> H[Rappels de relance<br/>J+7, J+14, J+21]
+    S[1 · Scout<br/>Adzuna, Jooble,<br/>pages carrières] --> A[2 · Analyste<br/>filtre + score IA]
+    A --> T[(3 · Tracker<br/>Supabase)]
+    A -->|score ≥ 75| W[4 · Rédacteur<br/>CV ATS + lettre]
+    W --> P[5 · Postulant<br/>formulaire ou e-mail]
+    P -->|vérification| G[Gmail]
+    P --> T
+    G --> R[6 · Relanceur<br/>réponses + relances]
+    R --> T
+    T --> D[Dashboard<br/>Streamlit]
+    T --> N[Telegram<br/>sur le téléphone]
 ```
 
-| Brique | Rôle | Fichier |
+| Agent | Ce qu'il fait | Code |
 |---|---|---|
-| Collecte | Interroge les API Adzuna et Jooble avec les mots-clés et la zone du profil, normalise et dédoublonne les offres. | `src/scrapers/` |
-| Matching | Envoie l'offre et le profil au LLM, qui renvoie un score de 0 à 100, les points forts et les manques. | `src/matcher/ai_matcher.py` |
-| Rédaction | Génère une lettre de motivation et un e-mail adaptés à chaque offre retenue. | `src/matcher/ai_matcher.py` |
-| Suivi | Garde l'historique des offres vues, notées et envoyées, et calcule les relances à faire. | `src/tracker/tracker.py` |
-| Rapport | Envoie un récapitulatif HTML avec les meilleures offres du jour. | `src/notifier/email_notifier.py` |
-| Orchestration | Lance le cycle complet chaque matin via GitHub Actions. | `.github/workflows/daily_hunt.yml` |
+| **1 · Scout** | Interroge chaque matin Adzuna, Jooble et les pages carrières Greenhouse, Lever et SmartRecruiters. Garde la zone Genève–Vaud, dédoublonne, enregistre les nouvelles offres. | [`agents/scout.py`](jobhunter/agents/scout.py) |
+| **2 · Analyste** | Écarte sans IA ce qui est hors cible (senior, 5+ ans, allemand exigé), puis fait noter le reste sur 100 par un LLM : compétences qui collent, manques, mots-clés ATS, angle à prendre. | [`agents/analyst.py`](jobhunter/agents/analyst.py) |
+| **3 · Tracker** | Tient la base de suivi (offre → postulé → relancé → entretien / refus) et envoie le point du jour sur Telegram. | [`store.py`](jobhunter/store.py), [`agents/tracker.py`](jobhunter/agents/tracker.py) |
+| **4 · Rédacteur** | Construit un CV au format suisse, avec photo, réordonné et reformulé pour l'offre, et une lettre de motivation. En PDF texte, lisible par les ATS. | [`agents/writer.py`](jobhunter/agents/writer.py) |
+| **5 · Postulant** | Suit le lien jusqu'au vrai formulaire, le remplit, joint CV et lettre, et lit le code de vérification dans Gmail si le site en envoie un. Si l'annonce donne une adresse e-mail, il postule par e-mail. | [`agents/applier/`](jobhunter/agents/applier) |
+| **6 · Relanceur** | Lit Gmail toutes les 2 h, reconnaît accusés de réception, refus et invitations, met le statut à jour. Relance à J+7 et J+14, classe « sans réponse » à J+30. | [`agents/followup.py`](jobhunter/agents/followup.py) |
 
-## Choix de conception
+## Ce qui l'empêche de faire n'importe quoi
 
-- **Un humain valide chaque candidature.** L'outil ne contacte jamais un employeur : il prépare la lettre et le suivi, je relis et je postule moi-même.
-- **Données personnelles hors du dépôt.** Les clés API sont des secrets GitHub, et l'historique des candidatures est conservé dans le cache privé de GitHub Actions, jamais publié ici.
-- **Gratuit.** Le LLM tourne sur le niveau gratuit de Groq (modèle open source gpt-oss-120b), avec gestion automatique des limites de débit. Claude reste possible en option. GitHub Actions est gratuit pour un dépôt public.
-- **Sources officielles uniquement.** Les offres viennent d'API publiques d'agrégateurs, sans scraping de sites qui l'interdisent.
+- **Zéro invention.** Le CV et la lettre ne peuvent citer que ce qui est dans [`config/profile.yaml`](config/profile.yaml). Chaque texte généré est contrôlé : une techno absente du profil, un chiffre qui n'existe nulle part ou une tournure typique d'IA (« passionné », « leverage », tiret long…) et il est refusé. Après deux refus, l'agent reprend mon texte d'origine.
+- **Pas de mensonge dans les formulaires.** Une question obligatoire sans réponse honnête dans le profil arrête la candidature, et elle m'arrive sur Telegram.
+- **Pas de contournement.** Un CAPTCHA visible, une connexion LinkedIn ou Indeed : le Postulant s'arrête et m'envoie le lien, la capture, le CV et la lettre pour finir en deux minutes depuis mon téléphone.
+- **Pas de spam.** 8 candidatures par jour au maximum, une seule par entreprise sur 30 jours, liste noire, et un bouton pause dans le dashboard.
+- **Mode simulation par défaut.** En `dry_run`, tout est préparé et le formulaire est rempli, mais le clic final n'est pas fait : je vois la capture avant de passer en `live`.
+- **Données personnelles hors du dépôt.** Téléphone, adresse, photo et clés sont des secrets GitHub. La base est privée (Supabase avec RLS, ou cache GitHub Actions).
+- **Sources officielles.** Uniquement des API publiques : pas de scraping de LinkedIn, Indeed ou jobs.ch.
 
-## Commandes
+## Limites connues
+
+Le remplissage de formulaires marche bien sur les formulaires simples (Greenhouse, Lever, SmartRecruiters, Workable, formulaires de sites d'entreprise, candidatures par e-mail). Les portails qui imposent un compte et plusieurs pages (Workday, SuccessFactors) ne passent pas toujours : dans ce cas la candidature arrive en « À finir par toi » avec tout ce qu'il faut. Les sites changent souvent, donc le taux d'envoi automatique varie d'une semaine à l'autre.
+
+## Lancer le projet
+
+Mise en place pas à pas, faisable depuis un téléphone : **[docs/SETUP.md](docs/SETUP.md)**.
+
+En local :
 
 ```bash
-python -m src.main hunt       # cycle complet : collecte, score, lettres, rapport
-python -m src.main scan       # collecte et score uniquement
-python -m src.main followup   # relances à faire
-python -m src.main stats      # statistiques de la recherche
-python -m src.main export     # export CSV du suivi
+pip install -r requirements-dev.txt
+python -m playwright install chromium
+cp .env.example .env          # au minimum GROQ_API_KEY + ADZUNA
+python -m jobhunter check     # ce qui est configuré
+python -m jobhunter run       # cycle complet (en simulation par défaut)
+pytest                        # 16 tests, dont un vrai formulaire rempli dans Chromium
 ```
 
-## Installation
+Pour voir le dashboard sans aucune clé, avec des offres fictives :
 
 ```bash
-git clone https://github.com/Toumil94/job-hunter-ai.git
-cd job-hunter-ai
-pip install -r requirements.txt
-cp .env.example .env     # puis renseigner les clés
+JOBHUNTER_DATA_DIR=/tmp/demo python scripts/demo_data.py
+JOBHUNTER_DATA_DIR=/tmp/demo streamlit run dashboard/app.py
 ```
 
-| Variable | Où l'obtenir |
+| Commande | Rôle |
 |---|---|
-| `GROQ_API_KEY` | console.groq.com/keys (gratuit, sans carte bancaire). Ou `ANTHROPIC_API_KEY` pour utiliser Claude. |
-| `ADZUNA_APP_ID`, `ADZUNA_APP_KEY` | developer.adzuna.com (gratuit) |
-| `JOOBLE_API_KEY` | jooble.org/api/about (gratuit) |
-| `EMAIL_SENDER`, `EMAIL_APP_PASSWORD`, `EMAIL_RECIPIENT` | Un mot de passe d'application Gmail |
-
-Le profil (compétences, mots-clés, zone de recherche) se règle dans `config/profile.yaml`, les seuils et le planning dans `config/settings.yaml`. Pour l'automatisation, ajouter les mêmes variables en secrets du dépôt (Settings, puis Secrets and variables, puis Actions).
+| `python -m jobhunter run` | Cycle quotidien : scout → analyse → candidatures → boîte mail → relances → point du jour |
+| `python -m jobhunter apply --id <id>` | Postuler à une offre précise |
+| `python -m jobhunter write --id <id>` | Générer seulement le CV et la lettre |
+| `python -m jobhunter inbox` | Lire les réponses dans Gmail |
+| `python -m jobhunter digest` | Récapitulatif du jour |
 
 ## Stack
 
-Python · LLM via Groq (gpt-oss-120b, gratuit) ou Claude · API Adzuna et Jooble · GitHub Actions · YAML
+Python 3.12 · Playwright · LLM gratuits (Groq, repli Gemini) · Supabase (Postgres + stockage) · Streamlit · Jinja2 (CV en HTML → PDF) · Gmail IMAP/SMTP · Telegram Bot API · GitHub Actions · pytest, ruff
+
+L'ancienne version (tri des offres + rapport e-mail) reste disponible sous le tag [`v1.0`](https://github.com/Toumil94/job-hunter-ai/tree/v1.0).
 
 ## Auteur
 
-**Lyes Toumi**, Data & AI Engineer à Genève. [Portfolio](https://toumilyes.netlify.app) · [LinkedIn](https://www.linkedin.com/in/lyes-toumi/)
+**Lyes Toumi**, ingénieur data à Genève. [Portfolio](https://toumilyes.netlify.app) · [LinkedIn](https://www.linkedin.com/in/lyes-toumi/)
+
+Licence MIT : réutilisable pour ta propre recherche, il suffit de remplacer `config/profile.yaml`.

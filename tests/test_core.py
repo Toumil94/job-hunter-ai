@@ -1,0 +1,63 @@
+from jobhunter import mail
+from jobhunter.agents import analyst, skills
+from jobhunter.models import Job, Status, company_key
+
+
+def test_same_offer_same_id():
+    a = Job(title="Data Analyst - 80-100 %", company="Pictet & Cie (Europe) SA")
+    b = Job(title="Data Analyst 80-100%", company="Pictet & Cie")
+    assert a.id == b.id
+    assert company_key("Union Bancaire Privée, UBP SA") == "union bancaire privée ubp"
+
+
+def test_skills_whitelist_and_aliases():
+    assert skills.keep_known(["powerbi", "Spark", "Kubernetes", "star schema", "SQL"]) == [
+        "Power BI", "PySpark", "Modèle en étoile", "SQL"]
+    assert "Kubernetes" in skills.invented("Expérience avec Kubernetes et Python")
+    assert skills.invented("Power BI, SQL, Python et Databricks") == []
+    assert skills.invented("Je vais y aller.") == []          # « Go » seulement en liste
+    assert "R" in skills.invented("Python, R, SQL")
+    assert skills.style_problems("Je suis passionné — et motivé") == ["passionné", "—"]
+    assert skills.style_problems("I am excited to leverage my skills") == ["I am excited", "leverage"]
+
+
+def test_prefilter_and_language():
+    assert analyst.prefilter(Job(title="Senior Data Engineer", company="X")) == "titre : « senior »"
+    assert analyst.prefilter(Job(title="Data Engineer", company="X", description="You have 5+ years of experience")) \
+        == "exigence : « 5+ years »"
+    assert analyst.prefilter(Job(title="Junior Data Analyst", company="X", description="Power BI, SQL")) is None
+    assert analyst.detect_language("Nous recherchons pour notre équipe un analyste et vous serez") == "fr"
+    assert analyst.detect_language("Wir suchen für unser Team eine Person und die Aufgaben sind") == "de"
+
+
+def test_analyze_with_llm(monkeypatch):
+    monkeypatch.setattr(analyst.llm, "complete_json", lambda *a, **k: {
+        "score": 82, "matched_skills": ["power bi", "SQL", "Kubernetes"], "angle": "dashboards",
+        "missing_skills": [], "why": "ok"})
+    job = Job(title="Data Analyst", company="Banque", description="Power BI et SQL. Envoyez votre dossier à rh@banque.ch")
+    analyst.analyze(job)
+    assert job.status == Status.TO_APPLY.value
+    assert job.analysis["matched_skills"] == ["Power BI", "SQL"]   # Kubernetes retiré : pas dans le profil
+    assert job.contact_email == "rh@banque.ch"
+
+
+def test_store_roundtrip_and_cooldown(db):
+    job = Job(title="BI Developer", company="Acme SA", analysis={"a": 1})
+    db.save(job, "found")
+    assert db.known_ids([job.id, "nope"]) == {job.id}
+    job.applied_at = "2099-01-01T00:00:00+00:00"
+    db.set_status(job, Status.APPLIED)
+    assert db.get(job.id).status == "applied"
+    assert db.recently_applied_company("ACME", 30)
+    assert not db.recently_applied_company("Autre", 30)
+    db.set_setting("paused", "true")
+    assert db.paused()
+    assert db.events()[0]["kind"] == "status"
+
+
+def test_verification_extraction():
+    assert mail.extract_verification("Your verification code is 482913. It expires in 10 minutes.")["code"] == "482913"
+    found = mail.extract_verification("Cliquez ici pour confirmer : https://ats.example.com/confirm?token=abc.")
+    assert found["link"] == "https://ats.example.com/confirm?token=abc"
+    assert mail.extract_verification("Your code: AB12CD")["code"] == "AB12CD"
+    assert mail.extract_verification("Merci pour votre candidature de 2026.") == {}

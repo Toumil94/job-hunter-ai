@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}">
+<head>
+<meta charset="utf-8">
+<title>CV {{ p.identity.first_name }} {{ p.identity.last_name }}</title>
+<style>
+  @page { size: A4; margin: 13mm 14mm 12mm 14mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Inter", "Helvetica Neue", "Liberation Sans", Arial, sans-serif; color: #1d2433;
+         font-size: 9.6pt; line-height: 1.42; margin: 0; }
+  .accent { color: #b3261e; }
+  header { display: flex; justify-content: space-between; align-items: flex-start; gap: 18px;
+           border-bottom: 2px solid #1d2433; padding-bottom: 10px; }
+  h1 { font-size: 23pt; letter-spacing: -0.5px; margin: 0; line-height: 1.05; }
+  h1 span { font-weight: 300; }
+  .headline { font-size: 11pt; margin: 4px 0 8px; font-weight: 500; }
+  .status { font-size: 8.6pt; color: #4a5368; margin: 0 0 6px; }
+  .status span + span::before { content: " · "; color: #b3261e; }
+  .contact { font-size: 8.6pt; color: #1d2433; display: flex; flex-wrap: wrap; gap: 2px 14px; }
+  .photo { width: 30mm; height: 37mm; object-fit: cover; border-radius: 3px; flex: none; }
+  h2 { font-size: 10pt; text-transform: uppercase; letter-spacing: 1.2px; margin: 13px 0 5px;
+       padding-bottom: 2px; border-bottom: 1px solid #d5d9e2; }
+  h2 .accent { margin-right: 6px; }
+  .summary { margin: 0; }
+  .keyskills { margin: 6px 0 0; font-size: 8.8pt; }
+  .keyskills b { font-weight: 600; }
+  .job { margin-bottom: 8px; break-inside: avoid; }
+  .job-head { display: flex; justify-content: space-between; gap: 10px; }
+  .job-title { font-weight: 700; }
+  .job-meta { color: #4a5368; font-size: 8.6pt; white-space: nowrap; text-align: right; }
+  .role { font-style: italic; color: #4a5368; }
+  ul { margin: 3px 0 0 0; padding-left: 15px; }
+  li { margin: 1.5px 0; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3px 18px; }
+  .grid div b { font-weight: 600; }
+  .project { margin-bottom: 4px; break-inside: avoid; }
+  .project b { font-weight: 600; }
+  .muted { color: #4a5368; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 22px; }
+  .refs div { margin-bottom: 2px; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>{{ p.identity.first_name }} <span>{{ p.identity.last_name }}</span></h1>
+    <p class="headline accent">{{ p.identity.headline[lang] }}</p>
+    <p class="status">{% for s in p.identity.status[lang] %}<span>{{ s }}</span>{% endfor %}</p>
+    <div class="contact">
+      {% if contact.phone %}<span>{{ contact.phone }}</span>{% endif %}
+      {% if contact.email %}<span>{{ contact.email }}</span>{% endif %}
+      {% if contact.address %}<span>{{ contact.address }}, {{ contact.postal_code }} {{ contact.city }}</span>{% else %}<span>{{ p.identity.city }}</span>{% endif %}
+      <span>{{ p.identity.linkedin }}</span>
+      <span>{{ p.identity.github }}</span>
+      <span>{{ p.identity.portfolio }}</span>
+    </div>
+  </div>
+  {% if contact.photo_data_uri %}<img class="photo" src="{{ contact.photo_data_uri }}" alt="Photo">{% endif %}
+</header>
+
+<h2><span class="accent">01</span>{{ "Profil" if lang == "fr" else "Profile" }}</h2>
+<p class="summary">{{ summary }}</p>
+<p class="keyskills"><b>{{ "Compétences clés :" if lang == "fr" else "Key skills:" }}</b> {{ top_skills | join(" · ") }}</p>
+
+<h2><span class="accent">02</span>{{ "Expérience professionnelle" if lang == "fr" else "Work experience" }}</h2>
+{% for e in experiences %}
+<div class="job">
+  <div class="job-head">
+    <div><span class="job-title">{{ e.company }}</span> · <span class="role">{{ e.role }}</span></div>
+    <div class="job-meta">{{ e.period }} · {{ e.place }}</div>
+  </div>
+  <ul>{% for b in e.bullets %}<li>{{ b }}</li>{% endfor %}</ul>
+</div>
+{% endfor %}
+
+<h2><span class="accent">03</span>{{ "Compétences" if lang == "fr" else "Skills" }}</h2>
+<div class="grid">
+  {% for g in groups %}<div><b>{{ g.name }} :</b> {{ g["items"] | join(", ") }}</div>{% endfor %}
+</div>
+
+<h2><span class="accent">04</span>{{ "Projets personnels" if lang == "fr" else "Personal projects" }}</h2>
+{% for pr in projects %}
+<div class="project"><b>{{ pr.name }}</b> <span class="muted">· {{ pr.link }}</span><br>{{ pr.text }}</div>
+{% endfor %}
+
+<h2><span class="accent">05</span>{{ "Formation" if lang == "fr" else "Education" }}</h2>
+{% for ed in p.education %}<div>{{ ed[lang] }}</div>{% endfor %}
+
+<div class="two">
+  <div>
+    <h2><span class="accent">06</span>Certifications</h2>
+    {% for c in p.certifications %}<div>{{ c }}</div>{% endfor %}
+  </div>
+  <div>
+    <h2><span class="accent">07</span>{{ "Langues" if lang == "fr" else "Languages" }}</h2>
+    {% for l in p.languages[lang] %}<div>{{ l }}</div>{% endfor %}
+    <h2><span class="accent">08</span>{{ "Centres d'intérêt" if lang == "fr" else "Interests" }}</h2>
+    <div>{{ p.interests[lang] }}</div>
+  </div>
+</div>
+
+<h2><span class="accent">09</span>{{ "Références" if lang == "fr" else "References" }}</h2>
+<div class="refs two">
+  {% for r in p.references %}<div><b>{{ r.name }}</b>, {{ r.role[lang] }}</div>{% endfor %}
+  <div class="muted">{{ "Coordonnées sur demande" if lang == "fr" else "Contact details on request" }}</div>
+</div>
+</body>
+</html>

@@ -1,19 +1,19 @@
-# Environment
+# Secrets et données personnelles
 .env
+private/
+data/
+.streamlit/secrets.toml
+
+# Python
 __pycache__/
 *.pyc
 .venv/
 venv/
+.pytest_cache/
+.ruff_cache/
 
-# Data (la DB est gérée par le cache GitHub Actions)
-data/applications.json
-data/*.csv
-
-# IDE
+# IDE / OS
 .vscode/
 .idea/
-*.swp
-
-# OS
 .DS_Store
 Thumbs.db
