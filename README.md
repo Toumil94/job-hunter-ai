@@ -83,7 +83,7 @@ JOBHUNTER_DATA_DIR=/tmp/demo streamlit run dashboard/app.py
 
 Python 3.12 · Playwright · LLM gratuits (Groq, repli Gemini) · Supabase (Postgres + stockage) · Streamlit · Jinja2 (CV en HTML → PDF) · Gmail IMAP/SMTP · Telegram Bot API · GitHub Actions · pytest, ruff
 
-L'ancienne version (tri des offres + rapport e-mail) reste disponible sous le tag [`v1.0`](https://github.com/Toumil94/job-hunter-ai/tree/v1.0).
+L'ancienne version (tri des offres + rapport e-mail) reste consultable dans l'historique : [commit `d5318ae`](https://github.com/Toumil94/job-hunter-ai/tree/d5318ae).
 
 ## Auteur
 
