@@ -1,5 +1,6 @@
 import pytest
 
+from jobhunter import notify
 from jobhunter.agents import applier
 from jobhunter.agents.applier import form
 from jobhunter.models import Job, Status
@@ -30,10 +31,10 @@ def ready_job(db, site, monkeypatch):
     monkeypatch.setenv("CANDIDATE_PHONE", "+41 00 000 00 00")
     monkeypatch.setenv("CANDIDATE_EMAIL", "candidat@example.com")
     sent = []
-    monkeypatch.setattr(applier.notify, "photo", lambda *a, **k: sent.append("photo"))
-    monkeypatch.setattr(applier.notify, "message", lambda *a, **k: sent.append("msg"))
-    monkeypatch.setattr(applier.notify, "document", lambda *a, **k: sent.append("doc"))
-    monkeypatch.setattr(applier.notify, "send_now", lambda *a, **k: sent.append("now"))
+    monkeypatch.setattr(notify, "photo", lambda *a, **k: sent.append("photo"))
+    monkeypatch.setattr(notify, "message", lambda *a, **k: sent.append("msg"))
+    monkeypatch.setattr(notify, "document", lambda *a, **k: sent.append("doc"))
+    monkeypatch.setattr(notify, "send_now", lambda *a, **k: sent.append("now"))
     job = Job(title="Junior Data Analyst", company="Exemple Bank", url=f"{site}/offer.html", score=88,
               language="en", status=Status.TO_APPLY.value, analysis={"matched_skills": ["Power BI", "SQL"]})
     db.save(job)
@@ -45,7 +46,7 @@ def test_dry_run_fills_without_sending(db, ready_job):
     job, sent = ready_job
     assert applier.apply(job, db) == Status.READY.value
     assert job.apply_url.endswith("/form.html")           # a suivi « Apply » depuis l'annonce
-    assert "msg" in sent and job.analysis["screenshot"]
+    assert job.analysis["screenshot"] and "now" not in sent   # pas d'e-mail : visible dans le suivi
 
 
 @needs_browser
@@ -65,7 +66,7 @@ def test_captcha_hands_over(db, ready_job, site):
     job.url = f"{site}/captcha.html"
     assert applier.apply(job, db) == "needs_you"
     assert "CAPTCHA" in db.get(job.id).notes
-    assert sent.count("doc") == 2                       # CV + lettre envoyés sur le téléphone
+    assert db.get(job.id).status == "needs_you" and job.cv_path   # CV et lettre dispo dans le suivi
 
 
 def test_guards(db, ready_job, monkeypatch):
@@ -87,4 +88,14 @@ def test_cookie_banner_is_dismissed(db, ready_job, site, monkeypatch):
     config.settings.cache_clear()
     job, _ = ready_job
     job.url = f"{site}/cookie.html"
+    assert applier.apply(job, db) == Status.APPLIED.value
+
+
+@needs_browser
+def test_green_light_sends_even_in_dry_run(db, ready_job):
+    job, _ = ready_job
+    from jobhunter.agents import followup
+
+    followup.run_command(db, f"JH postuler {job.id}")
+    job = db.get(job.id)
     assert applier.apply(job, db) == Status.APPLIED.value

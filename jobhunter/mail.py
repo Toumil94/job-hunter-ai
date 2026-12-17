@@ -174,3 +174,44 @@ def wait_for_verification(started: datetime, hints: list[str], timeout: int = 24
             if found:
                 return found
     return {}
+
+
+LABEL = "Job Hunter"
+
+
+def tidy_inbox(keep_latest_digest: bool = True) -> int:
+    """Range la boîte : tous les e-mails des agents et tes commandes « JH … » vont sous le libellé
+    « Job Hunter ». Seuls restent dans la boîte de réception le dernier point du jour et les alertes
+    importantes (entretien, offre, réponse attendue). Rien n'est supprimé."""
+    me = env("EMAIL_SENDER")
+    imap = imaplib.IMAP4_SSL(IMAP_HOST)
+    moved = 0
+    try:
+        imap.login(me, env("EMAIL_APP_PASSWORD"))
+        imap.create(f'"{LABEL}"')  # sans effet s'il existe déjà
+        imap.select("INBOX")
+        _, data = imap.uid("search", None, "X-GM-RAW", f'"from:{me} (subject:\\"[Job Hunter]\\" OR subject:JH)"')
+        uids = data[0].split()
+        if not uids:
+            return 0
+        subjects = {}
+        for uid in uids:
+            _, meta = imap.uid("fetch", uid, "(BODY.PEEK[HEADER.FIELDS (SUBJECT)])")
+            subjects[uid] = _decode(email.message_from_bytes(meta[0][1]).get("Subject", "")) if meta and meta[0] else ""
+        digests = [u for u in uids if "Point du jour" in subjects[u]]
+        keep = set(digests[-1:]) if keep_latest_digest else set()
+        for uid in uids:
+            s = subjects[uid]
+            important = any(k in s for k in ("Entretien", "Offre :", "Réponse attendue"))
+            if uid in keep or important:
+                imap.uid("store", uid, "+X-GM-LABELS", f'("{LABEL}")')
+                continue
+            imap.uid("store", uid, "+X-GM-LABELS", f'("{LABEL}")')
+            imap.uid("store", uid, "-X-GM-LABELS", "(\\Inbox)")
+            moved += 1
+        return moved
+    finally:
+        try:
+            imap.logout()
+        except Exception:
+            pass

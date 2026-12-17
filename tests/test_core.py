@@ -61,3 +61,21 @@ def test_verification_extraction():
     assert found["link"] == "https://ats.example.com/confirm?token=abc"
     assert mail.extract_verification("Your code: AB12CD")["code"] == "AB12CD"
     assert mail.extract_verification("Merci pour votre candidature de 2026.") == {}
+
+
+def test_internships_need_a_path_to_a_job():
+    plain = Job(title="Stage Data Analyst", company="X", description="Stage de 6 mois, Power BI.")
+    assert analyst.internship_without_future(plain)
+    hire = Job(title="Stage Data Analyst", company="X", description="Stage de pré-embauche, possibilité de CDI.")
+    assert not analyst.internship_without_future(hire)
+    grad = Job(title="Data Intern", company="X", description="Our graduate programme leads to a permanent role.")
+    assert not analyst.internship_without_future(grad)
+    assert not analyst.internship_without_future(Job(title="Junior Data Analyst", company="X"))
+
+
+def test_daytime_notes_wait_for_the_morning_digest(db):
+    from jobhunter import notify
+
+    notify.message("📪 Refus : BI Developer · Acme")
+    notify.stash(db)
+    assert "Refus" in notify.take_backlog(db) and notify.take_backlog(db) == ""

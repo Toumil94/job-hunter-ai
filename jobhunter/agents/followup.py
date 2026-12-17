@@ -13,7 +13,7 @@ import re
 from datetime import UTC, datetime
 
 from .. import llm, mail, notify
-from ..config import env, full_name, settings
+from ..config import env, full_name, profile, settings
 from ..models import Job, Status, company_key, now_iso
 from ..store import Store
 from . import skills
@@ -82,7 +82,8 @@ def classify(m: mail.Mail, job: Job) -> dict:
 
 COMMANDS = {
     "pause": None, "reprise": None, "reprendre": None,
-    "postuler": Status.TO_APPLY, "ecarter": Status.SKIPPED, "écarter": Status.SKIPPED,
+    "postuler": Status.TO_APPLY, "envoyer": Status.TO_APPLY, "preparer": Status.TO_APPLY, "préparer": Status.TO_APPLY,
+    "ecarter": Status.SKIPPED, "écarter": Status.SKIPPED,
     "postule": Status.APPLIED, "entretien": Status.INTERVIEW, "refus": Status.REJECTED,
 }
 
@@ -108,6 +109,9 @@ def run_command(store: Store, subject: str) -> str:
     if not job:
         return f"offre {words[2]} introuvable"
     status = COMMANDS[cmd]
+    if cmd in ("postuler", "envoyer"):
+        # ton feu vert : cette candidature part vraiment, même en mode simulation
+        job.analysis = {**job.analysis, "approved": True}
     if status == Status.APPLIED:
         job.applied_at = job.applied_at or now_iso()
     store.set_status(job, status, via="email_command")
@@ -121,16 +125,18 @@ def inbox(store: Store, hours: float = 26) -> int:
     jobs = store.list([s.value for s in TRACKED])
     seen = set(filter(None, store.get_setting("seen_mails", "").split(",")))
     me = env("EMAIL_SENDER").lower()
+    mine = {a.lower() for a in (me, env("EMAIL_RECIPIENT"), env("CANDIDATE_EMAIL"),
+                                str((profile().get("contact") or {}).get("email", ""))) if a}
     handled = 0
     for m in mail.fetch_recent(hours=hours):
         if m.uid in seen:
             continue
-        if m.sender == me:
+        if m.sender in mine:
             seen.add(m.uid)
             for line in [m.subject, *m.text.splitlines()[:3]]:
                 done = run_command(store, line.replace("Re:", "").replace("RE:", "").strip())
                 if done:
-                    notify.message(f"🕹️ Commande reçue : {notify.esc(done)}")
+                    print(f"  🕹️ commande : {done.split(' → ')[-1]}")
                     break
             continue
         seen.add(m.uid)
@@ -152,7 +158,7 @@ def inbox(store: Store, hours: float = 26) -> int:
         summary = notify.esc(result.get("summary", m.subject))
         if kind == "rejection":
             store.set_status(job, Status.REJECTED, via="email")
-            notify.message(f"📪 Refus : {label}\n<i>{summary}</i>", silent=True)
+            notify.message(f"📪 Refus : {label}\n<i>{summary}</i>")
         elif kind == "interview":
             store.set_status(job, Status.INTERVIEW, via="email", date=result.get("date", ""))
             notify.message(f"🎉 <b>Entretien</b> : {label}\n{summary}\n👉 {notify.esc(result.get('action', ''))}",
@@ -224,7 +230,7 @@ def followups(store: Store) -> int:
                     f"{job.applied_at[:10]}. I am still very interested and available for a call.\n\n"
                     f"Kind regards,\n{full_name()}")
         human = job.contact_email and not NO_REPLY.search(job.contact_email)
-        if human and live():
+        if human and live(job):
             mail.send(job.contact_email, draft.get("subject") or f"Relance : {job.title}", body,
                       reply_to_msgid=job.analysis.get("message_id", ""))
             job.followups = n

@@ -40,8 +40,13 @@ def _recent(jobs: list[Job], hours: int = 24) -> list[Job]:
 
 def housekeeping(store: Store) -> None:
     """Ne garde comme contact que de vraies adresses d'entreprise (jamais une alerte d'offres ou soi-même)."""
+    from .analyst import internship_without_future
     from .followup import ALERT_SENDERS, NO_REPLY
 
+    for job in store.list([s.value for s in (Status.NEW, Status.TO_APPLY, Status.READY, Status.NEEDS_YOU)]):
+        if internship_without_future(job):
+            job.analysis = {**job.analysis, "prefilter": "stage sans perspective d'embauche"}
+            store.set_status(job, Status.OFF_TARGET, reason="stage sans perspective d'embauche")
     me = env("EMAIL_SENDER").lower()
     for job in store.list():
         email = (job.contact_email or "").lower()
@@ -80,6 +85,9 @@ def digest(store: Store) -> str:
         lines.append(f"\n📱 <a href=\"{notify.esc(link)}\">Ouvrir mon suivi</a> (lien personnel, ne pas partager)")
     lines.append("🕹️ Pilotage : envoie-toi un e-mail avec l'objet « JH pause », « JH reprise », "
                  "« JH postuler &lt;id&gt; » ou « JH ecarter &lt;id&gt; ».")
+    backlog = notify.take_backlog(store)
+    if backlog:
+        lines.append("\n<b>Depuis hier</b>\n" + backlog)
     text = "\n".join(lines)
     if settings()["notify"]["daily_digest"]:
         notify._buffer.insert(0, text)

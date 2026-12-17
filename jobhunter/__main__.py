@@ -81,12 +81,21 @@ def main(argv: list[str] | None = None) -> int:
             applier.run(store, args.id)
         elif args.command == "inbox":
             followup.inbox(store, hours=6)
+            applier.run(store, approved_only=True)   # tes feux verts partent sans attendre le lendemain
         elif args.command == "followup":
             followup.followups(store)
         if args.out and args.command != "check":
             export.write(store, args.out)
+        if args.command in ("run", "inbox") and mail.configured():
+            try:
+                mail.tidy_inbox()
+            except Exception as exc:
+                print(f"  ⚠️ rangement de la boîte : {exc}")
     finally:
-        notify.flush("Point du jour" if args.command in ("run", "digest") else "Mises à jour")
+        if args.command in ("run", "digest"):
+            notify.flush("Point du jour")
+        else:
+            notify.stash(store)
     return 0
 
 

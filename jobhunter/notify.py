@@ -94,6 +94,22 @@ def send_now(subject: str, text_html: str) -> None:
     email(subject, text_html, files)
 
 
+def stash(store) -> None:
+    """Passages de la journée : rien n'est envoyé, tout attend le point du jour du lendemain matin."""
+    if _buffer:
+        old = store.get_setting("backlog", "")
+        store.set_setting("backlog", "\n\n".join(filter(None, [old, *_buffer]))[-20000:])
+    _buffer.clear()
+    _attachments.clear()
+
+
+def take_backlog(store) -> str:
+    text = store.get_setting("backlog", "")
+    if text:
+        store.set_setting("backlog", "")
+    return text
+
+
 def flush(subject: str = "Mises à jour") -> None:
     if not _buffer and not _attachments:
         return

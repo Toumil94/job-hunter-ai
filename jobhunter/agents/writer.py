@@ -19,7 +19,7 @@ from .. import llm
 from ..config import ROOT, Contact, full_name, profile
 from ..models import Job, company_key
 from ..store import Store
-from . import skills
+from . import analyst, skills
 
 MONTHS_FR = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre",
              "octobre", "novembre", "décembre"]
@@ -97,7 +97,7 @@ Points forts : {matched}
 Angle conseillé : {angle}
 
 {style}
-
+{internship}
 Renvoie ce JSON :
 {{
   "summary": "profil du CV en 3 phrases max, réécrit pour ce poste, qui reprend naturellement les mots-clés de l'offre QUI SONT dans les compétences autorisées",
@@ -176,6 +176,15 @@ def fallback_plan(job: Job, lang: str) -> dict:
             "generated": False}
 
 
+INTERNSHIP_NOTE = {
+    "fr": "C'est un stage : dans le dernier paragraphe de la lettre, dis simplement que tu cherches un stage qui "
+          "peut déboucher sur un poste, et que tu serais motivé à rester dans l'équipe ensuite. Une phrase, sans insister.\n",
+    "en": "This is an internship: in the last paragraph of the letter, say simply that you are looking for an internship "
+          "that can lead to a permanent role, and that you would be keen to stay with the team afterwards. One sentence, "
+          "no pushing.\n",
+}
+
+
 def tailor(job: Job, lang: str) -> dict:
     if not llm.available():
         return fallback_plan(job, lang)
@@ -185,6 +194,7 @@ def tailor(job: Job, lang: str) -> dict:
         description=job.description[:4500], matched=", ".join(job.analysis.get("matched_skills", [])),
         angle=job.analysis.get("angle", ""), style=STYLE_FR if lang == "fr" else STYLE_EN,
         bullet_ids=", ".join(b["id"] for b in _core_bullets()),
+        internship=INTERNSHIP_NOTE[lang] if analyst.is_internship(job) else "",
     )
     feedback = ""
     for _ in range(2):

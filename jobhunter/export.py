@@ -153,7 +153,7 @@ def public_stats(store: Store) -> dict:
 PRIVATE_FIELDS = ["id", "title", "company", "location", "url", "apply_url", "source", "found_at", "language",
                   "score", "status", "ats", "contact_email", "applied_at", "last_contact_at", "followups", "notes",
                   "letter_text", "updated_at"]
-ANALYSIS_FIELDS = ["why", "matched_skills", "missing_skills", "red_flags", "angle", "role_family", "prefilter",
+ANALYSIS_FIELDS = ["why", "matched_skills", "missing_skills", "red_flags", "angle", "role_family", "prefilter", "approved",
                    "ai_written", "keywords_covered"]
 
 

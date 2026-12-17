@@ -34,6 +34,29 @@ def _has_word(text: str, word: str) -> bool:
     return re.search(rf"(?<![\w]){re.escape(word)}(?![\w])", text) is not None
 
 
+INTERNSHIP = re.compile(r"\b(stage|stagiaire|intern|internship|praktikum|praktikant\w*|trainee|alternance|apprentissage)\b",
+                        re.I)
+CONVERSION = re.compile(
+    r"pr[ée]-?embauche|possibilit[ée] d.embauche|perspectives? d.embauche|embauche (à|a) l.issue|en vue d.une? "
+    r"(embauche|cdi)|d[ée]bouch\w* sur un (cdi|poste|contrat)|cdi (à|a) l.issue|suivi d.un cdi|transformable|conversion "
+    r"(en|to)|permanent (position|role|contract|employment)|lead to (a )?(full.time|permanent)|full.time offer|return offer|"
+    r"graduate (program|programme|scheme)|trainee.?(program|programme)|festanstellung|übernahme|"
+    r"(chance|opportunit\w*|possibility) (of|for|to) (being )?(hired|join\w* permanently|a permanent)", re.I)
+
+
+def is_internship(job: Job) -> bool:
+    return bool(INTERNSHIP.search(job.title))
+
+
+def internship_without_future(job: Job) -> bool:
+    """Un stage n'est retenu que s'il peut déboucher sur un vrai contrat."""
+    if not is_internship(job):
+        return False
+    if CONVERSION.search(f"{job.title} {job.description}"):
+        return False
+    return job.analysis.get("conversion_chance") not in ("high", "possible")
+
+
 def prefilter(job: Job) -> str | None:
     """Renvoie la raison du rejet, ou None si l'offre passe."""
     cfg = settings()["analysis"]
@@ -90,8 +113,12 @@ Renvoie ce JSON :
   "ats_keywords": [10 mots-clés exacts de l'offre qu'un ATS va chercher],
   "red_flags": [ex. "5 ans requis", "allemand courant exigé", "stage non rémunéré"],
   "why": "2 phrases factuelles",
-  "angle": "l'expérience du candidat à mettre en avant pour cette offre, en 1 phrase"
+  "angle": "l'expérience du candidat à mettre en avant pour cette offre, en 1 phrase",
+  "internship": true | false,
+  "conversion_chance": "high" | "possible" | "none" | "n/a"
 }}
+conversion_chance : pour un stage, l'annonce laisse-t-elle entrevoir une embauche ensuite (pré-embauche,
+graduate program, « possibilité de CDI »…) ? "n/a" si ce n'est pas un stage.
 Barème : 85+ quasi parfait, 75-84 bon (postuler), 60-74 partiel, <60 hors cible."""
 
 
@@ -118,6 +145,11 @@ def analyze(job: Job) -> Job:
         job.contact_email = found[0].rstrip(".")
 
     cfg = settings()["analysis"]
+    if internship_without_future(job):
+        job.analysis["prefilter"] = "stage sans perspective d'embauche"
+        job.analysis["why"] = "Stage sans perspective d'embauche annoncée. " + job.analysis.get("why", "")
+        job.status = Status.OFF_TARGET.value
+        return job
     if job.score >= cfg["min_score_to_apply"]:
         job.status = Status.TO_APPLY.value
     elif job.score < cfg["min_score_to_keep"]:

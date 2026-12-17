@@ -19,7 +19,7 @@ import time
 from datetime import UTC, datetime
 from pathlib import Path
 
-from ... import mail, notify
+from ... import mail
 from ...config import settings
 from ...models import Job, Status, now_iso
 from ...store import Store
@@ -47,8 +47,9 @@ def guard(job: Job, store: Store) -> str | None:
     return None
 
 
-def live() -> bool:
-    return settings()["apply"]["mode"] == "live"
+def live(job: Job | None = None) -> bool:
+    """Envoi réel si le mode global est « live », ou si tu as donné ton feu vert pour cette offre."""
+    return settings()["apply"]["mode"] == "live" or bool(job and job.analysis.get("approved"))
 
 
 # ----------------------------------------------------------------------------- e-mail
@@ -57,7 +58,7 @@ def apply_by_email(job: Job, store: Store) -> None:
     body = job.analysis.get("email_body") or job.letter_text
     attachments = [(Path(job.cv_path).name, store.get_file(job.cv_path), "application/pdf"),
                    (Path(job.letter_path).name, store.get_file(job.letter_path), "application/pdf")]
-    if not live():
+    if not live(job):
         store.set_status(job, Status.READY, route="email", to=job.contact_email, dry_run=True)
         return
     msgid = mail.send(job.contact_email, subject, body, attachments)
@@ -197,7 +198,7 @@ def fill_and_submit(page, job: Job, files: dict, store: Store) -> str:
             continue
         if not sub:
             raise Blocked("bouton d'envoi introuvable")
-        if not live():
+        if not live(job):
             return "dry_run"
         started = datetime.now(UTC)
         safe_click(frame.locator(f'[data-jh-btn="{sub["i"]}"]'))
@@ -267,7 +268,7 @@ def apply_web(job: Job, store: Store) -> None:
                 store.set_status(job, Status.APPLIED, route="web", ats=job.ats)
             else:
                 store.set_status(job, Status.READY, route="web", ats=job.ats, dry_run=True)
-                notify.message(f"🧪 Formulaire rempli, non envoyé (simulation) : {notify.esc(job.label)}")
+                pass  # visible dans le suivi, rubrique « À vérifier »
         except Blocked:
             try:
                 shot_path, _ = _shot(page, store, job, "blocage")
@@ -284,21 +285,7 @@ def handoff(job: Job, store: Store, reason: str) -> None:
     """Tu reprends la main : tout arrive sur ton téléphone."""
     job.notes = reason
     store.set_status(job, Status.NEEDS_YOU, reason=reason)
-    link = job.apply_url or job.url
-    for path in (job.cv_path, job.letter_path):
-        if path:
-            try:
-                notify.document(Path(path).name, store.get_file(path))
-            except Exception:
-                pass
-    notify.send_now(
-        f"À finir : {job.title} · {job.company}",
-        f"✋ <b>À finir par toi</b> : {notify.esc(job.label)} ({job.score}/100)\n"
-        f"Raison : {notify.esc(reason)}\n\n"
-        f"<a href=\"{notify.esc(link)}\">Ouvrir le formulaire</a>\n\n"
-        f"Ton CV et ta lettre adaptés à cette offre sont en pièces jointes.\n"
-        f"Une fois envoyé, réponds juste à cet e-mail avec « JH postule {job.id} » (ou attends l'accusé de "
-        f"réception : il sera détecté tout seul).")
+    # Pas d'e-mail immédiat : le dossier apparaît dans le point du jour et dans le suivi (CV, lettre, lien).
 
 
 def apply(job: Job, store: Store) -> str:
@@ -335,13 +322,17 @@ def apply(job: Job, store: Store) -> str:
         handoff(job, store, f"erreur technique ({type(exc).__name__})")
         return "error"
     if job.status == Status.APPLIED.value:
-        notify.message(f"✅ <b>Candidature envoyée</b> : {notify.esc(job.label)} ({job.score}/100)")
+        pass  # comptée dans le point du jour
     return job.status
 
 
-def run(store: Store, job_id: str | None = None) -> dict:
+def run(store: Store, job_id: str | None = None, approved_only: bool = False) -> dict:
     if job_id:
         jobs = [j for j in [store.get(job_id)] if j]
+    elif approved_only:
+        jobs = [j for j in store.list([Status.TO_APPLY.value]) if j.analysis.get("approved")]
+        if not jobs:
+            return {}
     else:
         jobs = sorted(store.list([Status.TO_APPLY.value]), key=lambda j: -(j.score or 0))
         # une seconde chance pour les dossiers tombés sur une erreur technique
