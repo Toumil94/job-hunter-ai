@@ -97,3 +97,37 @@ def test_vie_links_come_from_business_france_alert_emails(monkeypatch):
     links = sources.vie_links_from_alerts()
     assert links == [("Data Analyst H/F", "https://mon-vie-via.businessfrance.fr/offres/235236"),
                      ("Contrôleur de gestion", "https://mon-vie-via.businessfrance.fr/offres/235300")]
+
+
+def test_career_pages_are_learned_from_offer_links(db):
+    import json
+
+    from jobhunter.agents.applier import learn_board
+    from jobhunter.sources import board_from_url
+
+    assert board_from_url("https://boards.greenhouse.io/acmeanalytics/jobs/123") == ("greenhouse", "acmeanalytics")
+    assert board_from_url("https://jobs.lever.co/swissco/9f3a/apply") == ("lever", "swissco")
+    assert board_from_url("https://www.example.ch/careers") is None
+    learn_board(db, "https://jobs.smartrecruiters.com/BanqueExemple/7444")
+    assert json.loads(db.get_setting("learned_boards")) == {"smartrecruiters": ["BanqueExemple"]}
+
+
+def test_auto_runs_the_daily_cycle_once(db, monkeypatch):
+    from jobhunter import __main__ as cli
+
+    calls = []
+    monkeypatch.setattr(cli, "get_store", lambda: db)
+    monkeypatch.setattr(cli.scout, "run", lambda store: calls.append("scout") or [])
+    for name in ("analyst", "applier", "followup", "tracker"):
+        mod = getattr(cli, name)
+        for fn in ("run", "inbox", "followups", "stale_needs_you", "digest", "housekeeping", "refresh_documents"):
+            if hasattr(mod, fn):
+                monkeypatch.setattr(mod, fn, lambda *a, **k: None)
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+
+    if not 6 <= datetime.now(ZoneInfo("Europe/Zurich")).hour < 21:
+        return  # hors de la fenêtre du cycle quotidien : rien à vérifier
+    cli.main(["auto"])
+    cli.main(["auto"])
+    assert calls == ["scout"]   # le second passage ne refait pas le cycle

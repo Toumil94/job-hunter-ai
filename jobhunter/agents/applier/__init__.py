@@ -150,6 +150,26 @@ def resolve(page, job: Job):
     return page
 
 
+def learn_board(store: Store, url: str) -> None:
+    """Le Scout suivra désormais chaque jour la page carrières de cette entreprise."""
+    import json
+
+    from ...sources import board_from_url
+
+    found = board_from_url(url)
+    if not found:
+        return
+    kind, slug = found
+    try:
+        learned = json.loads(store.get_setting("learned_boards", "{}") or "{}")
+    except ValueError:
+        learned = {}
+    if slug not in learned.get(kind, []):
+        learned.setdefault(kind, []).append(slug)
+        store.set_setting("learned_boards", json.dumps(learned))
+        print(f"  📌 nouvelle page carrières suivie ({kind})")
+
+
 def _shot(page, store: Store, job: Job, name: str) -> tuple[str, bytes]:
     data = page.screenshot(full_page=True, type="jpeg", quality=60)
     return store.put_file(f"{job.id}/{name}.jpg", data, "image/jpeg"), data
@@ -312,6 +332,7 @@ def apply_web(job: Job, store: Store) -> None:
             page = resolve(page, job)
             job.apply_url = page.url
             job.ats = detect.ats_from_url(page.url)
+            learn_board(store, page.url)
             full = detect.page_text(page)
             if len(full) > len(job.description):
                 job.description = full

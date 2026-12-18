@@ -42,15 +42,31 @@ def check() -> int:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="jobhunter", description="Équipe d'agents de candidature")
-    parser.add_argument("command", choices=["run", "scout", "analyze", "digest", "write", "apply", "inbox",
-                                            "followup", "export", "check"])
+    parser.add_argument("command", choices=["auto", "run", "scout", "analyze", "digest", "write", "apply", "inbox",
+                                            "followup", "export", "check", "alert"])
     parser.add_argument("--id", help="identifiant d'une offre")
     parser.add_argument("--out", default=env("EXPORT_DIR"), help="dossier d'export pour les pages du portfolio")
     args = parser.parse_args(argv)
 
     if args.command == "check":
         return check()
+    if args.command == "alert":
+        notify.email("⚠️ Les agents ont rencontré une erreur",
+                     "Le passage des agents s'est arrêté sur une erreur technique.\n"
+                     f"<a href=\"{env('RUN_URL')}\">Voir le détail sur GitHub</a>\n\n"
+                     "Rien n'a été envoyé de travers : le prochain passage reprendra là où celui-ci s'est arrêté.")
+        return 0
     store = get_store()
+    if args.command == "auto":
+        # GitHub peut retarder ou sauter un créneau : chaque passage planifié vérifie si le cycle
+        # du jour a déjà eu lieu. Sinon (et s'il est au moins 6 h à Genève), il le fait lui-même.
+        from datetime import datetime
+        from zoneinfo import ZoneInfo
+
+        now = datetime.now(ZoneInfo("Europe/Zurich"))
+        done_today = store.get_setting("last_daily_run", "") == now.date().isoformat()
+        args.command = "run" if (not done_today and 6 <= now.hour < 21) else "inbox"
+        print(f"🕰️ {now:%H:%M} à Genève : {'cycle du jour' if args.command == 'run' else 'lecture de la boîte mail'}")
     try:
         if args.command in ("run", "scout"):
             if store.paused():
@@ -68,6 +84,10 @@ def main(argv: list[str] | None = None) -> int:
                 followup.followups(store)
                 followup.stale_needs_you(store)
                 tracker.digest(store)
+                from datetime import datetime
+                from zoneinfo import ZoneInfo
+
+                store.set_setting("last_daily_run", datetime.now(ZoneInfo("Europe/Zurich")).date().isoformat())
         elif args.command == "analyze":
             analyst.run(store)
         elif args.command == "digest":

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from ..config import settings
 from ..models import Job
-from ..sources import SOURCES, in_area, vie_enrich, vie_links_from_alerts
+from ..sources import DATA_TITLE, SOURCES, in_area, vie_enrich, vie_links_from_alerts
 from ..store import Store
 
 
@@ -29,13 +29,23 @@ def run(store: Store) -> list[Job]:
             jobs = []
         counts["vie"] = len(jobs)
         found += jobs
-    for name, slugs in (cfg.get("company_boards") or {}).items():
+    import json
+
+    boards = {k: list(v or []) for k, v in (cfg.get("company_boards") or {}).items()}
+    try:
+        learned = json.loads(store.get_setting("learned_boards", "{}") or "{}")
+    except ValueError:
+        learned = {}
+    for kind, slugs in learned.items():
+        boards[kind] = sorted(set(boards.get(kind, [])) | set(slugs))
+    for name, slugs in boards.items():
         if slugs:
             try:
                 jobs = SOURCES[name](slugs)
             except Exception as exc:
                 print(f"  ⚠️ {name} : {exc}")
                 jobs = []
+            jobs = [j for j in jobs if DATA_TITLE.search(j.title)]   # seulement les postes data / BI / IA
             counts[name] = len(jobs)
             found += jobs
 

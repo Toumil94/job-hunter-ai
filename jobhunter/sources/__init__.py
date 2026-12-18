@@ -206,6 +206,25 @@ def vie_enrich(links: list[tuple[str, str]], allowed_places: list[str], limit: i
     return jobs
 
 
+# --- Pages carrières apprises -----------------------------------------------------
+BOARD_URL = {
+    "greenhouse": re.compile(r"(?:job-)?boards(?:-api)?\.greenhouse\.io/(?:embed/job_app\?for=)?([a-z0-9_-]+)", re.I),
+    "lever": re.compile(r"jobs\.lever\.co/([a-z0-9_-]+)", re.I),
+    "smartrecruiters": re.compile(r"(?:jobs|careers)\.smartrecruiters\.com/([A-Za-z0-9_-]+)", re.I),
+}
+DATA_TITLE = re.compile(r"data|donn[ée]es|\bbi\b|business intelligence|analyst|analyste|analytics|power ?bi|"
+                        r"reporting|machine learning|\bml\b|\bai\b|\bia\b|intelligence artificielle|llm|genai", re.I)
+
+
+def board_from_url(url: str) -> tuple[str, str] | None:
+    """Reconnaît la page carrières officielle derrière une offre (ex. boards.greenhouse.io/<entreprise>)."""
+    for kind, pattern in BOARD_URL.items():
+        m = pattern.search(url or "")
+        if m and m.group(1).lower() not in ("embed", "jobs", "v1"):
+            return kind, m.group(1)
+    return None
+
+
 SOURCES: dict[str, Callable[..., list[Job]]] = {
     "adzuna": adzuna, "jooble": jooble,
     "greenhouse": greenhouse, "lever": lever, "smartrecruiters": smartrecruiters,
