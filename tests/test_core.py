@@ -131,3 +131,11 @@ def test_auto_runs_the_daily_cycle_once(db, monkeypatch):
     cli.main(["auto"])
     cli.main(["auto"])
     assert calls == ["scout"]   # le second passage ne refait pas le cycle
+
+
+def test_titles_outside_data_are_dropped_without_ai():
+    for t in ("Ergothérapeute à 80 %", "Ingénieur en génie civil", "Agent de propreté", "Group Fitness Instructor"):
+        assert analyst.prefilter(Job(title=t, company="X")) == "intitulé hors data, BI ou IA"
+    for t in ("Junior Data Analyst", "Business Analyst BI", "Analyste décisionnel", "AI Engineer", "Power BI Developer",
+              "V.I.E · Data Analyst"):
+        assert analyst.prefilter(Job(title=t, company="X")) is None, t

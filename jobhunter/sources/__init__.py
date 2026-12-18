@@ -213,7 +213,9 @@ BOARD_URL = {
     "smartrecruiters": re.compile(r"(?:jobs|careers)\.smartrecruiters\.com/([A-Za-z0-9_-]+)", re.I),
 }
 DATA_TITLE = re.compile(r"data|donn[ée]es|\bbi\b|business intelligence|analyst|analyste|analytics|power ?bi|"
-                        r"reporting|machine learning|\bml\b|\bai\b|\bia\b|intelligence artificielle|llm|genai", re.I)
+                        r"reporting|machine learning|\bml\b|\bai\b|\bia\b|intelligence artificielle|llm|genai|"
+                        r"d[ée]cisionnel|databricks|\bsql\b|\betl\b|dashboard|tableaux? de bord|statisti|qlik|"
+                        r"business analysis|bi developer|analytique|science des donn", re.I)
 
 
 def board_from_url(url: str) -> tuple[str, str] | None:

@@ -60,6 +60,10 @@ def internship_without_future(job: Job) -> bool:
 def prefilter(job: Job) -> str | None:
     """Renvoie la raison du rejet, ou None si l'offre passe."""
     cfg = settings()["analysis"]
+    from ..sources import DATA_TITLE
+
+    if not DATA_TITLE.search(job.title):
+        return "intitulé hors data, BI ou IA"
     title = job.title.lower()
     for word in cfg["exclude_title_words"]:
         if _has_word(title, word.lower()):
