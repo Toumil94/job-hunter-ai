@@ -1,0 +1,418 @@
+{
+ "generated_at": "2026-12-19T12:37:24+00:00",
+ "mode": "dry_run",
+ "totals": {
+  "found": 56,
+  "analysed": 56,
+  "prefiltered": 15,
+  "retained": 3,
+  "documents": 3,
+  "forms_filled": 0,
+  "applied": 0,
+  "needs_you": 2,
+  "followups": 0,
+  "response_rate": 0,
+  "interviews": 0
+ },
+ "daily": [
+  {
+   "date": "2026-11-20",
+   "found": 0,
+   "retained": 0
+  },
+  {
+   "date": "2026-11-21",
+   "found": 0,
+   "retained": 0
+  },
+  {
+   "date": "2026-11-22",
+   "found": 0,
+   "retained": 0
+  },
+  {
+   "date": "2026-11-23",
+   "found": 0,
+   "retained": 0
+  },
+  {
+   "date": "2026-11-24",
+   "found": 0,
+   "retained": 0
+  },
+  {
+   "date": "2026-11-25",
+   "found": 0,
+   "retained": 0
+  },
+  {
+   "date": "2026-11-26",
+   "found": 0,
+   "retained": 0
+  },
+  {
+   "date": "2026-11-27",
+   "found": 0,
+   "retained": 0
+  },
+  {
+   "date": "2026-11-28",
+   "found": 0,
+   "retained": 0
+  },
+  {
+   "date": "2026-11-29",
+   "found": 0,
+   "retained": 0
+  },
+  {
+   "date": "2026-11-30",
+   "found": 0,
+   "retained": 0
+  },
+  {
+   "date": "2026-12-01",
+   "found": 0,
+   "retained": 0
+  },
+  {
+   "date": "2026-12-02",
+   "found": 0,
+   "retained": 0
+  },
+  {
+   "date": "2026-12-03",
+   "found": 0,
+   "retained": 0
+  },
+  {
+   "date": "2026-12-04",
+   "found": 0,
+   "retained": 0
+  },
+  {
+   "date": "2026-12-05",
+   "found": 0,
+   "retained": 0
+  },
+  {
+   "date": "2026-12-06",
+   "found": 0,
+   "retained": 0
+  },
+  {
+   "date": "2026-12-07",
+   "found": 0,
+   "retained": 0
+  },
+  {
+   "date": "2026-12-08",
+   "found": 0,
+   "retained": 0
+  },
+  {
+   "date": "2026-12-09",
+   "found": 0,
+   "retained": 0
+  },
+  {
+   "date": "2026-12-10",
+   "found": 0,
+   "retained": 0
+  },
+  {
+   "date": "2026-12-11",
+   "found": 0,
+   "retained": 0
+  },
+  {
+   "date": "2026-12-12",
+   "found": 0,
+   "retained": 0
+  },
+  {
+   "date": "2026-12-13",
+   "found": 0,
+   "retained": 0
+  },
+  {
+   "date": "2026-12-14",
+   "found": 0,
+   "retained": 0
+  },
+  {
+   "date": "2026-12-15",
+   "found": 0,
+   "retained": 0
+  },
+  {
+   "date": "2026-12-16",
+   "found": 0,
+   "retained": 0
+  },
+  {
+   "date": "2026-12-17",
+   "found": 22,
+   "retained": 3
+  },
+  {
+   "date": "2026-12-18",
+   "found": 31,
+   "retained": 0
+  },
+  {
+   "date": "2026-12-19",
+   "found": 3,
+   "retained": 0
+  }
+ ],
+ "score_hist": [
+  1,
+  9,
+  7,
+  10,
+  4,
+  2,
+  5,
+  3,
+  0,
+  0
+ ],
+ "families": {
+  "other": 30,
+  "data_engineer": 5,
+  "ai_ml": 4,
+  "business_analyst": 2
+ },
+ "sources": {
+  "adzuna": 56
+ },
+ "top_skills_matched": [
+  [
+   "Python",
+   11
+  ],
+  [
+   "Agile / Scrum",
+   11
+  ],
+  [
+   "Azure",
+   10
+  ],
+  [
+   "Git",
+   10
+  ],
+  [
+   "SQL",
+   10
+  ],
+  [
+   "Databricks",
+   8
+  ],
+  [
+   "API REST",
+   7
+  ],
+  [
+   "LLM",
+   4
+  ],
+  [
+   "LangChain",
+   4
+  ],
+  [
+   "ETL / ELT",
+   4
+  ]
+ ],
+ "top_skills_missing": [
+  [
+   "TensorFlow",
+   2
+  ],
+  [
+   "PyTorch",
+   2
+  ],
+  [
+   "deep learning model training",
+   2
+  ],
+  [
+   "génie civil",
+   2
+  ],
+  [
+   "normes de construction",
+   2
+  ],
+  [
+   "MLOps pipelines",
+   1
+  ],
+  [
+   "large‑scale model deployment",
+   1
+  ],
+  [
+   "research‑oriented AI",
+   1
+  ]
+ ],
+ "feed": [
+  {
+   "at": "2026-12-19T10:51:36+00:00",
+   "agent": "Analyste",
+   "text": "Internship AI Engineer - All Genders notée 66/100"
+  },
+  {
+   "at": "2026-12-19T10:51:35+00:00",
+   "agent": "Analyste",
+   "text": "Commercial Planning Intern écartée sans IA (intitulé hors data, BI ou IA)"
+  },
+  {
+   "at": "2026-12-19T10:51:35+00:00",
+   "agent": "Scout",
+   "text": "Internship AI Engineer - All Genders trouvée via adzuna"
+  },
+  {
+   "at": "2026-12-19T10:51:35+00:00",
+   "agent": "Scout",
+   "text": "Commercial Planning Intern trouvée via adzuna"
+  },
+  {
+   "at": "2026-12-18T09:11:38+00:00",
+   "agent": "Analyste",
+   "text": "Ingénieur en génie civil - Minimum 5 ans d'expérience notée 30/100"
+  },
+  {
+   "at": "2026-12-18T09:11:27+00:00",
+   "agent": "Analyste",
+   "text": "HR Business Partner - Région Ouest notée 30/100"
+  },
+  {
+   "at": "2026-12-18T09:11:14+00:00",
+   "agent": "Analyste",
+   "text": "Ingénieur de projet en électricité/électrotechnique du bâtim notée 12/100"
+  },
+  {
+   "at": "2026-12-18T09:11:05+00:00",
+   "agent": "Analyste",
+   "text": "Technicien·ne IT – Support informatique et communication num notée 30/100"
+  },
+  {
+   "at": "2026-12-18T09:10:55+00:00",
+   "agent": "Analyste",
+   "text": "Ergothérapeute notée 12/100"
+  },
+  {
+   "at": "2026-12-18T09:10:39+00:00",
+   "agent": "Analyste",
+   "text": "Chef de Projet Dangers Naturels 80-100% notée 30/100"
+  },
+  {
+   "at": "2026-12-18T09:10:30+00:00",
+   "agent": "Analyste",
+   "text": "Coordinateur de projets CDD de 6 mois notée 30/100"
+  },
+  {
+   "at": "2026-12-18T09:10:05+00:00",
+   "agent": "Analyste",
+   "text": "Assistant·e médical·e (tous genres) 80-100% notée 20/100"
+  },
+  {
+   "at": "2026-12-18T09:09:59+00:00",
+   "agent": "Analyste",
+   "text": "Spécialiste Prestations Accident (all genders) notée 35/100"
+  },
+  {
+   "at": "2026-12-18T09:09:48+00:00",
+   "agent": "Analyste",
+   "text": "Secrétaire d'unité décentralisée notée 22/100"
+  },
+  {
+   "at": "2026-12-18T09:09:31+00:00",
+   "agent": "Analyste",
+   "text": "Bibliothécaire documentaliste scolaire notée 12/100"
+  },
+  {
+   "at": "2026-12-18T09:09:23+00:00",
+   "agent": "Analyste",
+   "text": "Assistant·e de sécurité publique notée 12/100"
+  },
+  {
+   "at": "2026-12-18T09:09:13+00:00",
+   "agent": "Analyste",
+   "text": "Dessinatrice ou dessinateur en génie civil notée 12/100"
+  },
+  {
+   "at": "2026-12-18T09:09:06+00:00",
+   "agent": "Analyste",
+   "text": "Spécialiste Automation notée 45/100"
+  },
+  {
+   "at": "2026-12-18T09:08:53+00:00",
+   "agent": "Analyste",
+   "text": "Aide soignant dans le domaine du handicap notée 10/100"
+  },
+  {
+   "at": "2026-12-18T09:08:41+00:00",
+   "agent": "Analyste",
+   "text": "Group Fitness Instructor (f/h/d) notée 5/100"
+  },
+  {
+   "at": "2026-12-18T09:08:28+00:00",
+   "agent": "Analyste",
+   "text": "Technicien de service région Valais (h/f/d) 80-100% notée 22/100"
+  },
+  {
+   "at": "2026-12-18T09:08:16+00:00",
+   "agent": "Analyste",
+   "text": "Agent·e en information documentaire scolaire notée 22/100"
+  },
+  {
+   "at": "2026-12-18T09:08:07+00:00",
+   "agent": "Analyste",
+   "text": "Un-e assistant-e en Soins et Santé Communautaire (ASSC) notée 22/100"
+  },
+  {
+   "at": "2026-12-18T09:07:55+00:00",
+   "agent": "Analyste",
+   "text": "Apprenti·e ASSC écartée sans IA (titre : « apprenti »)"
+  },
+  {
+   "at": "2026-12-18T09:07:55+00:00",
+   "agent": "Analyste",
+   "text": "ERGOTHÉRAPEUTE A 80 % EN CDI notée 12/100"
+  },
+  {
+   "at": "2026-12-18T09:07:43+00:00",
+   "agent": "Analyste",
+   "text": "Dessinateur en génie civil notée 12/100"
+  },
+  {
+   "at": "2026-12-18T09:07:31+00:00",
+   "agent": "Analyste",
+   "text": "Agent de propreté (H/F/X) - CDI 40% notée 10/100"
+  },
+  {
+   "at": "2026-12-18T09:07:18+00:00",
+   "agent": "Analyste",
+   "text": "Chef de projet principal écartée sans IA (titre : « principal »)"
+  },
+  {
+   "at": "2026-12-18T09:07:18+00:00",
+   "agent": "Analyste",
+   "text": "Apprenti-e laborantin-e CFC option chimie écartée sans IA (titre : « apprenti »)"
+  },
+  {
+   "at": "2026-12-18T09:07:18+00:00",
+   "agent": "Analyste",
+   "text": "educateurs-trices sociaux-ales 70% notée 20/100"
+  }
+ ]
+}
