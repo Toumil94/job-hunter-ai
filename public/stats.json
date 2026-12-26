@@ -1,0 +1,419 @@
+{
+ "generated_at": "2026-12-26T19:41:09+00:00",
+ "mode": "dry_run",
+ "totals": {
+  "found": 77,
+  "analysed": 77,
+  "prefiltered": 27,
+  "retained": 6,
+  "documents": 6,
+  "forms_filled": 0,
+  "applied": 0,
+  "needs_you": 5,
+  "followups": 0,
+  "response_rate": 0,
+  "interviews": 0
+ },
+ "daily": [
+  {
+   "date": "2026-11-27",
+   "found": 0,
+   "retained": 0
+  },
+  {
+   "date": "2026-11-28",
+   "found": 0,
+   "retained": 0
+  },
+  {
+   "date": "2026-11-29",
+   "found": 0,
+   "retained": 0
+  },
+  {
+   "date": "2026-11-30",
+   "found": 0,
+   "retained": 0
+  },
+  {
+   "date": "2026-12-01",
+   "found": 0,
+   "retained": 0
+  },
+  {
+   "date": "2026-12-02",
+   "found": 0,
+   "retained": 0
+  },
+  {
+   "date": "2026-12-03",
+   "found": 0,
+   "retained": 0
+  },
+  {
+   "date": "2026-12-04",
+   "found": 0,
+   "retained": 0
+  },
+  {
+   "date": "2026-12-05",
+   "found": 0,
+   "retained": 0
+  },
+  {
+   "date": "2026-12-06",
+   "found": 0,
+   "retained": 0
+  },
+  {
+   "date": "2026-12-07",
+   "found": 0,
+   "retained": 0
+  },
+  {
+   "date": "2026-12-08",
+   "found": 0,
+   "retained": 0
+  },
+  {
+   "date": "2026-12-09",
+   "found": 0,
+   "retained": 0
+  },
+  {
+   "date": "2026-12-10",
+   "found": 0,
+   "retained": 0
+  },
+  {
+   "date": "2026-12-11",
+   "found": 0,
+   "retained": 0
+  },
+  {
+   "date": "2026-12-12",
+   "found": 0,
+   "retained": 0
+  },
+  {
+   "date": "2026-12-13",
+   "found": 0,
+   "retained": 0
+  },
+  {
+   "date": "2026-12-14",
+   "found": 0,
+   "retained": 0
+  },
+  {
+   "date": "2026-12-15",
+   "found": 0,
+   "retained": 0
+  },
+  {
+   "date": "2026-12-16",
+   "found": 0,
+   "retained": 0
+  },
+  {
+   "date": "2026-12-17",
+   "found": 22,
+   "retained": 3
+  },
+  {
+   "date": "2026-12-18",
+   "found": 31,
+   "retained": 0
+  },
+  {
+   "date": "2026-12-19",
+   "found": 3,
+   "retained": 0
+  },
+  {
+   "date": "2026-12-20",
+   "found": 4,
+   "retained": 1
+  },
+  {
+   "date": "2026-12-21",
+   "found": 1,
+   "retained": 1
+  },
+  {
+   "date": "2026-12-22",
+   "found": 2,
+   "retained": 0
+  },
+  {
+   "date": "2026-12-23",
+   "found": 4,
+   "retained": 0
+  },
+  {
+   "date": "2026-12-24",
+   "found": 1,
+   "retained": 0
+  },
+  {
+   "date": "2026-12-25",
+   "found": 5,
+   "retained": 0
+  },
+  {
+   "date": "2026-12-26",
+   "found": 4,
+   "retained": 1
+  }
+ ],
+ "score_hist": [
+  1,
+  9,
+  7,
+  10,
+  5,
+  2,
+  10,
+  6,
+  0,
+  0
+ ],
+ "families": {
+  "other": 30,
+  "data_engineer": 8,
+  "ai_ml": 6,
+  "business_analyst": 5,
+  "bi": 1
+ },
+ "sources": {
+  "adzuna": 77
+ },
+ "top_skills_matched": [
+  [
+   "SQL",
+   18
+  ],
+  [
+   "Python",
+   17
+  ],
+  [
+   "Agile / Scrum",
+   17
+  ],
+  [
+   "Azure",
+   16
+  ],
+  [
+   "Databricks",
+   13
+  ],
+  [
+   "Git",
+   13
+  ],
+  [
+   "API REST",
+   9
+  ],
+  [
+   "Power BI",
+   7
+  ],
+  [
+   "ETL / ELT",
+   7
+  ],
+  [
+   "PySpark",
+   6
+  ]
+ ],
+ "top_skills_missing": [
+  [
+   "Connaissance du secteur bancaire",
+   2
+  ],
+  [
+   "Finance domain knowledge",
+   2
+  ],
+  [
+   "SAP FI/HR",
+   2
+  ],
+  [
+   "TensorFlow",
+   2
+  ],
+  [
+   "PyTorch",
+   2
+  ],
+  [
+   "deep learning model training",
+   2
+  ],
+  [
+   "génie civil",
+   2
+  ],
+  [
+   "normes de construction",
+   2
+  ]
+ ],
+ "feed": [
+  {
+   "at": "2026-12-26T11:49:09+00:00",
+   "agent": "Postulant",
+   "text": "dossier transmis à Lyes · Client Analytics Coordinator"
+  },
+  {
+   "at": "2026-12-26T11:48:22+00:00",
+   "agent": "Rédacteur",
+   "text": "CV et lettre prêts pour Client Analytics Coordinator"
+  },
+  {
+   "at": "2026-12-26T11:47:59+00:00",
+   "agent": "Analyste",
+   "text": "Junior Data Scientist - 2 years fixed term contract notée 66/100"
+  },
+  {
+   "at": "2026-12-26T11:47:58+00:00",
+   "agent": "Analyste",
+   "text": "Responsable Data, Gouvernance & Interopérabilité notée 45/100"
+  },
+  {
+   "at": "2026-12-26T11:47:57+00:00",
+   "agent": "Analyste",
+   "text": "Client Analytics Coordinator notée 78/100"
+  },
+  {
+   "at": "2026-12-26T11:47:56+00:00",
+   "agent": "Analyste",
+   "text": "Business Analyst - Digitalisation Bancaire (H/F) - 100% - Mi notée 68/100"
+  },
+  {
+   "at": "2026-12-26T11:47:56+00:00",
+   "agent": "Scout",
+   "text": "Junior Data Scientist - 2 years fixed term contract trouvée via adzuna"
+  },
+  {
+   "at": "2026-12-26T11:47:56+00:00",
+   "agent": "Scout",
+   "text": "Responsable Data, Gouvernance & Interopérabilité trouvée via adzuna"
+  },
+  {
+   "at": "2026-12-26T11:47:56+00:00",
+   "agent": "Scout",
+   "text": "Client Analytics Coordinator trouvée via adzuna"
+  },
+  {
+   "at": "2026-12-26T11:47:56+00:00",
+   "agent": "Scout",
+   "text": "Business Analyst - Digitalisation Bancaire (H/F) - 100% - Mi trouvée via adzuna"
+  },
+  {
+   "at": "2026-12-25T12:21:16+00:00",
+   "agent": "Analyste",
+   "text": "Agentic AI Intern notée 68/100"
+  },
+  {
+   "at": "2026-12-25T12:21:15+00:00",
+   "agent": "Analyste",
+   "text": "Manufacturing Management Intern écartée sans IA (intitulé hors data, BI ou IA)"
+  },
+  {
+   "at": "2026-12-25T12:21:15+00:00",
+   "agent": "Analyste",
+   "text": "Responsable Administratif ou Administrative et Financière (R écartée sans IA (intitulé hors data, BI ou IA)"
+  },
+  {
+   "at": "2026-12-25T12:21:15+00:00",
+   "agent": "Analyste",
+   "text": "Business Analyst - Digitalisation Bancaire - 100% - Mission  notée 68/100"
+  },
+  {
+   "at": "2026-12-25T12:21:14+00:00",
+   "agent": "Analyste",
+   "text": "Ingénieur de données (Data Engineer) confirmé / senior - Pro écartée sans IA (titre : « senior »)"
+  },
+  {
+   "at": "2026-12-25T12:21:14+00:00",
+   "agent": "Scout",
+   "text": "Agentic AI Intern trouvée via adzuna"
+  },
+  {
+   "at": "2026-12-25T12:21:14+00:00",
+   "agent": "Scout",
+   "text": "Manufacturing Management Intern trouvée via adzuna"
+  },
+  {
+   "at": "2026-12-25T12:21:14+00:00",
+   "agent": "Scout",
+   "text": "Responsable Administratif ou Administrative et Financière (R trouvée via adzuna"
+  },
+  {
+   "at": "2026-12-25T12:21:14+00:00",
+   "agent": "Scout",
+   "text": "Business Analyst - Digitalisation Bancaire - 100% - Mission  trouvée via adzuna"
+  },
+  {
+   "at": "2026-12-25T12:21:14+00:00",
+   "agent": "Scout",
+   "text": "Ingénieur de données (Data Engineer) confirmé / senior - Pro trouvée via adzuna"
+  },
+  {
+   "at": "2026-12-24T12:35:51+00:00",
+   "agent": "Analyste",
+   "text": "Contrôleur de gestion H/F/D écartée sans IA (intitulé hors data, BI ou IA)"
+  },
+  {
+   "at": "2026-12-24T12:35:51+00:00",
+   "agent": "Scout",
+   "text": "Contrôleur de gestion H/F/D trouvée via adzuna"
+  },
+  {
+   "at": "2026-12-23T12:26:32+00:00",
+   "agent": "Analyste",
+   "text": "Contrôleur de gestion /D écartée sans IA (intitulé hors data, BI ou IA)"
+  },
+  {
+   "at": "2026-12-23T12:26:32+00:00",
+   "agent": "Analyste",
+   "text": "Cheffe ou Chef de projet d’entreprise - 100% écartée sans IA (intitulé hors data, BI ou IA)"
+  },
+  {
+   "at": "2026-12-23T12:26:32+00:00",
+   "agent": "Analyste",
+   "text": "IT Business Analyst technique - Intégration & support L3 Fin notée 66/100"
+  },
+  {
+   "at": "2026-12-23T12:26:31+00:00",
+   "agent": "Analyste",
+   "text": "Ingénieur de données confirmé / senior - Programme DPI Epic écartée sans IA (titre : « senior »)"
+  },
+  {
+   "at": "2026-12-23T12:26:31+00:00",
+   "agent": "Scout",
+   "text": "Contrôleur de gestion /D trouvée via adzuna"
+  },
+  {
+   "at": "2026-12-23T12:26:31+00:00",
+   "agent": "Scout",
+   "text": "Cheffe ou Chef de projet d’entreprise - 100% trouvée via adzuna"
+  },
+  {
+   "at": "2026-12-23T12:26:31+00:00",
+   "agent": "Scout",
+   "text": "IT Business Analyst technique - Intégration & support L3 Fin trouvée via adzuna"
+  },
+  {
+   "at": "2026-12-23T12:26:31+00:00",
+   "agent": "Scout",
+   "text": "Ingénieur de données confirmé / senior - Programme DPI Epic trouvée via adzuna"
+  }
+ ]
+}
